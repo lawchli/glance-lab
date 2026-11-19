@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/base64"
 	"fmt"
+	"html/template"
 	"log"
 	"net/http"
 	"path/filepath"
@@ -34,8 +35,10 @@ type application struct {
 
 	parsedManifest []byte
 
-	slugToPage map[string]*page
-	widgetByID map[uint64]widget
+	slugToPage     map[string]*page
+	widgetByID     map[uint64]widget
+	widgetPageByID map[uint64]*page
+	labThemes      *labThemeRegistry
 
 	RequiresAuth           bool
 	authSecretKey          []byte
@@ -46,11 +49,12 @@ type application struct {
 
 func newApplication(c *config) (*application, error) {
 	app := &application{
-		Version:    buildVersion,
-		CreatedAt:  time.Now(),
-		Config:     *c,
-		slugToPage: make(map[string]*page),
-		widgetByID: make(map[uint64]widget),
+		Version:        buildVersion,
+		CreatedAt:      time.Now(),
+		Config:         *c,
+		slugToPage:     make(map[string]*page),
+		widgetByID:     make(map[uint64]widget),
+		widgetPageByID: make(map[uint64]*page),
 	}
 	config := &app.Config
 
@@ -172,10 +176,52 @@ func newApplication(c *config) (*application, error) {
 			page.DesktopNavigationWidth = page.Width
 		}
 
+		labKeyCounts := make(map[string]int)
+		layoutKeyCounts := make(map[string]int)
+		assignLabKey := func(w widget) {
+			var layoutBase string
+			if kw, ok := w.(interface {
+				defaultLabKey() string
+				getLabKey() string
+				setLabKey(string)
+			}); ok {
+				base := strings.ToLower(strings.TrimSpace(kw.getLabKey()))
+				if base == "" {
+					base = kw.defaultLabKey()
+				}
+				if !isValidLabWidgetKey(base) {
+					base = fmt.Sprintf("w-%d", w.GetID())
+				}
+				labKeyCounts[base]++
+				if labKeyCounts[base] > 1 {
+					kw.setLabKey(fmt.Sprintf("%s-%d", base, labKeyCounts[base]))
+				} else {
+					kw.setLabKey(base)
+				}
+				layoutBase = kw.getLabKey()
+			}
+			if layoutBase == "" {
+				layoutBase = strings.ToLower(strings.TrimSpace(w.GetType()))
+				if !isValidLabWidgetKey(layoutBase) {
+					layoutBase = fmt.Sprintf("w-%d", w.GetID())
+				}
+			}
+			layoutKeyCounts[layoutBase]++
+			finalLayoutKey := layoutBase
+			if layoutKeyCounts[layoutBase] > 1 {
+				finalLayoutKey = fmt.Sprintf("%s-%d", layoutBase, layoutKeyCounts[layoutBase])
+			}
+			if lk, ok := w.(interface{ setLayoutKey(string) }); ok {
+				lk.setLayoutKey(finalLayoutKey)
+			}
+		}
+
 		for i := range page.HeadWidgets {
 			widget := page.HeadWidgets[i]
 			app.widgetByID[widget.GetID()] = widget
+			app.widgetPageByID[widget.GetID()] = page
 			widget.setProviders(providers)
+			assignLabKey(widget)
 		}
 
 		for c := range page.Columns {
@@ -188,12 +234,15 @@ func newApplication(c *config) (*application, error) {
 			for w := range column.Widgets {
 				widget := column.Widgets[w]
 				app.widgetByID[widget.GetID()] = widget
+				app.widgetPageByID[widget.GetID()] = page
 				widget.setProviders(providers)
+				assignLabKey(widget)
 			}
 		}
 	}
 
 	config.Server.BaseURL = strings.TrimRight(config.Server.BaseURL, "/")
+	app.labThemes = newLabThemeRegistry(config.Server.AssetsPath, config.Server.BaseURL)
 	config.Theme.CustomCSSFile = app.resolveUserDefinedAssetPath(config.Theme.CustomCSSFile)
 	config.Branding.LogoURL = app.resolveUserDefinedAssetPath(config.Branding.LogoURL)
 
@@ -226,6 +275,16 @@ func newApplication(c *config) (*application, error) {
 		return nil, fmt.Errorf("parsing manifest.json: %v", err)
 	}
 	app.parsedManifest = []byte(manifest)
+
+	// Pre-warm widget caches asynchronously on startup so the first browser load is instant
+	for p := range config.Pages {
+		pg := &config.Pages[p]
+		go func(pageToWarm *page) {
+			pageToWarm.mu.Lock()
+			defer pageToWarm.mu.Unlock()
+			pageToWarm.updateOutdatedWidgets()
+		}(pg)
+	}
 
 	return app, nil
 }
@@ -278,13 +337,37 @@ func (a *application) resolveUserDefinedAssetPath(path string) string {
 }
 
 type templateRequestData struct {
-	Theme *themeProperties
+	Theme             *themeProperties
+	LabTheme          labThemeInfo
+	LabThemeScheme    string
+	LabThemeColor     string
+	LabThemes         []labThemeInfo
+	LabThemeGroups    []labThemeGroup
+	LabThemesJSON     template.JS
+	LabPrefs          *labViewPrefs
+	LabRefreshKey     string
+	LabRefreshMs      int
+	LabRefreshOptions []labRefreshOption
 }
 
 type templateData struct {
 	App     *application
 	Page    *page
 	Request templateRequestData
+	state   *strings.Builder
+}
+
+func (d templateData) RenderWidget(w widget) template.HTML {
+	var out template.HTML
+	if rw, ok := w.(requestAwareWidget); ok {
+		out = rw.RenderWithPrefs(d.Request.LabPrefs)
+	} else {
+		out = w.Render()
+	}
+	if d.state != nil {
+		appendWidgetStateEntry(d.state, w.GetID(), string(out))
+	}
+	return out
 }
 
 func (a *application) populateTemplateRequestData(data *templateRequestData, r *http.Request) {
@@ -301,6 +384,23 @@ func (a *application) populateTemplateRequestData(data *templateRequestData, r *
 	}
 
 	data.Theme = theme
+
+	labTheme, snap := a.labThemes.resolveForRequest(r)
+	data.LabTheme = labTheme
+	if labTheme.Slug == "default" {
+		data.LabThemeScheme = ternary(theme.Light, "light", "dark")
+		data.LabThemeColor = theme.BackgroundColorAsHex
+	} else {
+		data.LabThemeScheme = labTheme.Scheme
+		data.LabThemeColor = labTheme.Bg
+	}
+	if snap != nil && len(snap.Themes) > 0 {
+		data.LabThemes = snap.Themes
+		data.LabThemeGroups = snap.Groups
+		data.LabThemesJSON = snap.JSON
+	}
+	data.LabRefreshKey, data.LabRefreshMs = resolveLabRefreshForRequest(r)
+	data.LabRefreshOptions = labRefreshOptions
 }
 
 func (a *application) handlePageRequest(w http.ResponseWriter, r *http.Request) {
@@ -342,8 +442,13 @@ func (a *application) handlePageContentRequest(w http.ResponseWriter, r *http.Re
 		return
 	}
 
+	var stateBuf strings.Builder
 	pageData := templateData{
 		Page: page,
+		Request: templateRequestData{
+			LabPrefs: parseLabViewPrefs(r),
+		},
+		state: &stateBuf,
 	}
 
 	var err error
@@ -363,6 +468,8 @@ func (a *application) handlePageContentRequest(w http.ResponseWriter, r *http.Re
 		return
 	}
 
+	w.Header().Set("X-Lab-State", stateBuf.String())
+	w.Header().Set("Cache-Control", "no-store")
 	w.Write(responseBytes.Bytes())
 }
 
@@ -410,6 +517,53 @@ func (a *application) handleNotFound(w http.ResponseWriter, _ *http.Request) {
 	w.Write([]byte("Page not found"))
 }
 
+func (a *application) handleLabWidgetRenderRequest(w http.ResponseWriter, r *http.Request) {
+	if a.handleUnauthorizedResponse(w, r, showUnauthorizedJSON) {
+		return
+	}
+
+	idStr := r.PathValue("id")
+	widgetID, err := strconv.ParseUint(idStr, 10, 64)
+	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+
+	target, exists := a.widgetByID[widgetID]
+	if !exists {
+		a.handleNotFound(w, r)
+		return
+	}
+
+	prefs := parseLabViewPrefs(r)
+	pg := a.widgetPageByID[widgetID]
+
+	var html template.HTML
+	if pg != nil {
+		pg.mu.Lock()
+		now := time.Now()
+		if target.requiresUpdate(&now) {
+			target.update(r.Context())
+		}
+		if rw, ok := target.(requestAwareWidget); ok {
+			html = rw.RenderWithPrefs(prefs)
+		} else {
+			html = target.Render()
+		}
+		pg.mu.Unlock()
+	} else {
+		if rw, ok := target.(requestAwareWidget); ok {
+			html = rw.RenderWithPrefs(prefs)
+		} else {
+			html = target.Render()
+		}
+	}
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	w.Write([]byte(html))
+}
+
 func (a *application) handleWidgetRequest(w http.ResponseWriter, r *http.Request) {
 	// TODO: this requires a rework of the widget update logic so that rather
 	// than locking the entire page we lock individual widgets
@@ -449,6 +603,12 @@ func (a *application) server() (func() error, func() error) {
 	mux.HandleFunc("GET /{page}", a.handlePageRequest)
 
 	mux.HandleFunc("GET /api/pages/{page}/content/{$}", a.handlePageContentRequest)
+	mux.HandleFunc("GET /api/lab/pages/{page}/delta", a.handleLabPageDeltaRequest)
+	mux.HandleFunc("GET /api/lab/pages/{page}/delta/{$}", a.handleLabPageDeltaRequest)
+	mux.HandleFunc("GET /api/lab/widget/{id}", a.handleLabWidgetRenderRequest)
+	mux.HandleFunc("GET /api/lab/tmux/tail", a.handleLabTmuxTailRequest)
+	mux.HandleFunc("GET /api/lab/services", a.handleLabServicesRequest)
+	mux.HandleFunc("PUT /api/lab/services", a.handleLabServicesRequest)
 
 	if !a.Config.Theme.DisablePicker {
 		mux.HandleFunc("POST /api/set-theme/{key}", a.handleThemeChangeRequest)
@@ -493,7 +653,7 @@ func (a *application) server() (func() error, func() error) {
 	var absAssetsPath string
 	if a.Config.Server.AssetsPath != "" {
 		absAssetsPath, _ = filepath.Abs(a.Config.Server.AssetsPath)
-		assetsFS := fileServerWithCache(http.Dir(a.Config.Server.AssetsPath), 2*time.Hour)
+		assetsFS := labAssetsHandler(a.Config.Server.AssetsPath)
 		mux.Handle("/assets/{path...}", http.StripPrefix("/assets/", assetsFS))
 	}
 

@@ -1,0 +1,133 @@
+/* ==========================================================================
+   Theme: Typora Newsprint (Light Editorial Paper & Ink)
+   Inspired by: Typora built-in Newsprint theme (#f3f2ee paper, #1f1913 ink)
+   Palette: Page #f3f2ee, Card #faf9f5, Deep #e7e4dc, Ink #1f1913,
+            Editorial Blue #1b4965, Forest #1e6b40, Ochre #9a5004,
+            Crimson #b91c1c
+   ========================================================================== */
+
+@font-face {
+    font-family: 'Newsreader Local';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../fonts/newsreader-latin-500.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'IBM Plex Mono Local';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/ibm-plex-mono-latin-400.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'IBM Plex Mono Local';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../fonts/ibm-plex-mono-latin-500.woff2') format('woff2');
+}
+
+:root[data-lab-theme="typora-newsprint"] {
+    --lab-font-display: 'Newsreader Local', Georgia, 'Liberation Serif', 'Noto Serif CJK SC', 'Songti SC', 'STSong', serif;
+    --font-mono: 'IBM Plex Mono Local', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --lab-heading-weight: 500;
+
+    /* Newsprint Warm Paper Surfaces */
+    --lab-bg-deep: #e7e4dc;
+    --lab-bg-page: #f3f2ee;
+    --lab-bg-card: #faf9f5;
+    --lab-bg-raised: #efede6;
+    --lab-bg-hover: #e5e2d8;
+    --lab-bg-subtle: rgba(31, 25, 19, 0.05);
+    --lab-hairline: rgba(31, 25, 19, 0.14);
+    --lab-hairline-strong: rgba(31, 25, 19, 0.30);
+
+    /* Deep Ink Text Roles (all >= 5.25:1 WCAG AA+) */
+    --lab-text-1: #1f1913;
+    --lab-text-2: #463f37;
+    --lab-text-3: #635b51;
+
+    /* Print Ink Semantic Colors */
+    --lab-accent: #1b4965;
+    --lab-accent-soft: rgba(27, 73, 101, 0.12);
+    --lab-accent-contrast: #faf9f5;
+    --lab-ok: #1e6b40;
+    --lab-ok-border: rgba(30, 107, 64, 0.30);
+    --lab-info: #275d8b;
+    --lab-warn: #9a5004;
+    --lab-warn-soft: rgba(154, 80, 4, 0.12);
+    --lab-alert: #b91c1c;
+    --lab-alert-soft: rgba(185, 28, 28, 0.12);
+    --lab-alert-border: rgba(185, 28, 28, 0.45);
+    --lab-alert-bg: rgba(185, 28, 28, 0.05);
+
+    /* Crisp Ink Telemetry */
+    --lab-meter-neutral: #6b6359;
+    --lab-tick: #b91c1c;
+    --lab-spark-grid: rgba(31, 25, 19, 0.12);
+    --lab-spark-threshold: rgba(185, 28, 28, 0.72);
+    --lab-spark-area: rgba(27, 73, 101, 0.13);
+    --lab-spark-line: #1b4965;
+    --lab-spark-stroke-width: 1.6;
+    --lab-core-track: rgba(31, 25, 19, 0.08);
+    --lab-core-fill: #1b4965;
+
+    /* Print Broadsheet Geometry */
+    --lab-radius-card: 2px;
+    --lab-radius-panel: 2px;
+    --lab-radius-row: 2px;
+    --lab-radius-tag: 2px;
+    --lab-card-border: 1px solid rgba(31, 25, 19, 0.18);
+    --lab-card-shadow: none;
+    --lab-item-shadow: none;
+    --lab-header-bg: #faf9f5;
+    --lab-header-border: rgba(31, 25, 19, 0.24);
+    --lab-header-shadow: none;
+    --lab-menu-shadow: 0 10px 24px rgba(31, 25, 19, 0.16);
+}
+
+/* Signature: Typora Newsprint double-rule masthead & editorial section divider */
+:root[data-lab-theme="typora-newsprint"] .header.widget-content-frame {
+    border-bottom: 3px double rgba(31, 25, 19, 0.36);
+}
+
+:root[data-lab-theme="typora-newsprint"] .widget-header {
+    padding: 0 2px 5px;
+    border-bottom: 1px solid rgba(31, 25, 19, 0.26);
+    margin-bottom: 10px;
+    font-size: 1.55rem;
+}
+
+:root[data-lab-theme="typora-newsprint"] .lab-svc-title {
+    font-family: var(--lab-font-display);
+    font-size: 1.45rem;
+}
+
+:root[data-lab-theme="typora-newsprint"] .lab-meter-fill,
+:root[data-lab-theme="typora-newsprint"] .lab-core-bar-track,
+:root[data-lab-theme="typora-newsprint"] .lab-core-bar-fill {
+    border-radius: 0;
+}
+
+/* Clean print-ink series colors on GPU sparklines */
+:root[data-lab-theme="typora-newsprint"] .lab-gpu-panel .lab-spark-card:nth-child(2):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #1e6b40;
+}
+:root[data-lab-theme="typora-newsprint"] .lab-gpu-panel .lab-spark-card:nth-child(2):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(30, 107, 64, 0.12);
+}
+:root[data-lab-theme="typora-newsprint"] .lab-gpu-panel .lab-spark-card:nth-child(4):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #9a5004;
+}
+:root[data-lab-theme="typora-newsprint"] .lab-gpu-panel .lab-spark-card:nth-child(4):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(154, 80, 4, 0.12);
+}
+
+/* Editorial blockquote-style left rule on log box */
+:root[data-lab-theme="typora-newsprint"] .lab-sweep-log {
+    border-left: 3px solid var(--lab-accent);
+    background: #f0eee7;
+}

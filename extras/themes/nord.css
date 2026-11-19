@@ -1,0 +1,91 @@
+/* ==========================================================================
+   Theme: Nord Polar (nordtheme/nord — Polar Night, Snow Storm, Frost, Aurora)
+   Palette: nord0 #2e3440, nord1 #3b4252, nord3 #4c566a, nord4 #d8dee9,
+            nord6 #eceff4, nord7 #8fbcbb, nord8 #88c0d0, nord9 #81a1c1,
+            nord13 #ebcb8b, nord14 #a3be8c, nord11 #bf616a (lifted #f48a94 for AA)
+   ========================================================================== */
+
+:root[data-lab-theme="nord"] {
+    /* Polar Night Surfaces */
+    --lab-bg-deep: #1f242d;
+    --lab-bg-page: #242933;
+    --lab-bg-card: #2e3440;
+    --lab-bg-raised: #353c4a;
+    --lab-bg-hover: #3e4656;
+    --lab-bg-subtle: rgba(236, 239, 244, 0.05);
+    --lab-hairline: rgba(216, 222, 233, 0.11);
+    --lab-hairline-strong: rgba(136, 192, 208, 0.28);
+
+    /* Snow Storm Text Roles (all >= 5.0:1 on nord0) */
+    --lab-text-1: #eceff4;
+    --lab-text-2: #d8dee9;
+    --lab-text-3: #9aa6bc;
+
+    /* Frost & Aurora Semantic Palette */
+    --lab-accent: #88c0d0;
+    --lab-accent-soft: rgba(136, 192, 208, 0.16);
+    --lab-accent-contrast: #1f242d;
+    --lab-ok: #a3be8c;
+    --lab-ok-border: rgba(163, 190, 140, 0.30);
+    --lab-info: #81a1c1;
+    --lab-warn: #ebcb8b;
+    --lab-warn-soft: rgba(235, 203, 139, 0.16);
+    --lab-alert: #f48a94;
+    --lab-alert-soft: rgba(191, 97, 106, 0.24);
+    --lab-alert-border: rgba(244, 138, 148, 0.48);
+    --lab-alert-bg: rgba(191, 97, 106, 0.10);
+
+    /* Glacial Frost Telemetry */
+    --lab-meter-neutral: #81a1c1;
+    --lab-tick: #f48a94;
+    --lab-spark-grid: rgba(216, 222, 233, 0.09);
+    --lab-spark-threshold: rgba(244, 138, 148, 0.78);
+    --lab-spark-area: rgba(136, 192, 208, 0.16);
+    --lab-spark-line: #88c0d0;
+    --lab-core-track: rgba(216, 222, 233, 0.06);
+    --lab-core-fill: #88c0d0;
+
+    /* Clean Scandinavian Geometry */
+    --lab-radius-card: 8px;
+    --lab-radius-panel: 6px;
+    --lab-radius-row: 5px;
+    --lab-radius-tag: 4px;
+    --lab-card-border: 1px solid rgba(136, 192, 208, 0.12);
+    --lab-card-shadow: inset 0 1px 0 rgba(236, 239, 244, 0.05);
+    --lab-header-bg: #2e3440;
+    --lab-header-border: rgba(136, 192, 208, 0.18);
+}
+
+/* Signature: calm monochrome-frost header underline & glacier curve discipline */
+:root[data-lab-theme="nord"] .widget-header {
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(136, 192, 208, 0.16);
+    margin-bottom: 10px;
+}
+
+/* Cohesive glacial frost family on GPU sparklines (quiet & serene) */
+:root[data-lab-theme="nord"] .lab-gpu-panel .lab-spark-card:nth-child(1):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #88c0d0;
+}
+:root[data-lab-theme="nord"] .lab-gpu-panel .lab-spark-card:nth-child(2):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #8fbcbb;
+}
+:root[data-lab-theme="nord"] .lab-gpu-panel .lab-spark-card:nth-child(2):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(143, 188, 187, 0.16);
+}
+:root[data-lab-theme="nord"] .lab-gpu-panel .lab-spark-card:nth-child(3):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #81a1c1;
+}
+:root[data-lab-theme="nord"] .lab-gpu-panel .lab-spark-card:nth-child(3):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(129, 161, 193, 0.16);
+}
+:root[data-lab-theme="nord"] .lab-gpu-panel .lab-spark-card:nth-child(4):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #ebcb8b;
+}
+:root[data-lab-theme="nord"] .lab-gpu-panel .lab-spark-card:nth-child(4):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(235, 203, 139, 0.14);
+}
+
+:root[data-lab-theme="nord"] .lab-svc-card:hover {
+    border-color: rgba(136, 192, 208, 0.36);
+}

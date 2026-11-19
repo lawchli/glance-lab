@@ -27,6 +27,21 @@ var globalTemplateFunctions = template.FuncMap{
 	"absInt": func(i int) int {
 		return int(math.Abs(float64(i)))
 	},
+	"add": func(a, b int) int {
+		return a + b
+	},
+	"sub": func(a, b int) int {
+		return a - b
+	},
+	"dict": func(pairs ...any) map[string]any {
+		m := make(map[string]any, len(pairs)/2)
+		for i := 0; i+1 < len(pairs); i += 2 {
+			if k, ok := pairs[i].(string); ok {
+				m[k] = pairs[i+1]
+			}
+		}
+		return m
+	},
 	"formatPrice": func(price float64) string {
 		return intl.Sprintf("%.2f", price)
 	},
@@ -34,6 +49,12 @@ var globalTemplateFunctions = template.FuncMap{
 		return intl.Sprintf("%."+strconv.Itoa(precision)+"f", price)
 	},
 	"dynamicRelativeTimeAttrs": dynamicRelativeTimeAttrs,
+	"labIcon": func(name string, classes ...string) template.HTML {
+		return renderLabIcon(name, classes...)
+	},
+	"labAgentIcon": func(kind string, classes ...string) template.HTML {
+		return renderLabIcon(labAgentIconName(kind), classes...)
+	},
 	"formatServerMegabytes": func(mb uint64) template.HTML {
 		var value string
 		var label string

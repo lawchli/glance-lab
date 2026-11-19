@@ -1,0 +1,108 @@
+/* ==========================================================================
+   Theme: Typora GitHub Light (Typora GitHub + GitHub Primer Light)
+   Palette: Canvas Subtle #f6f8fa, Canvas Default #ffffff, Border #d0d7de,
+            Ink #1f2328, Muted #5e6771, Accent Blue #0969da, Green #1a7f37,
+            Amber #9a6700, Danger Red #cf222e
+   ========================================================================== */
+
+:root[data-lab-theme="typora-github"] {
+    /* GitHub Primer Light Surfaces */
+    --lab-bg-deep: #eef1f4;
+    --lab-bg-page: #f6f8fa;
+    --lab-bg-card: #ffffff;
+    --lab-bg-raised: #f6f8fa;
+    --lab-bg-hover: #eaeef2;
+    --lab-bg-subtle: rgba(31, 35, 40, 0.04);
+    --lab-hairline: #d8dee4;
+    --lab-hairline-strong: #b6c0cb;
+
+    /* High-Clarity Ink Text Roles (all >= 5.07:1 WCAG AA+) */
+    --lab-text-1: #1f2328;
+    --lab-text-2: #4c5560;
+    --lab-text-3: #5e6771;
+
+    /* GitHub Primer Semantic Colors */
+    --lab-accent: #0969da;
+    --lab-accent-soft: rgba(9, 105, 218, 0.11);
+    --lab-accent-contrast: #ffffff;
+    --lab-ok: #1a7f37;
+    --lab-ok-border: rgba(26, 127, 55, 0.30);
+    --lab-info: #0969da;
+    --lab-warn: #9a6700;
+    --lab-warn-soft: rgba(154, 103, 0, 0.12);
+    --lab-alert: #cf222e;
+    --lab-alert-soft: rgba(207, 34, 46, 0.11);
+    --lab-alert-border: rgba(207, 34, 46, 0.40);
+    --lab-alert-bg: rgba(207, 34, 46, 0.04);
+
+    /* Clean Daylight Telemetry */
+    --lab-meter-neutral: #6e7781;
+    --lab-tick: #cf222e;
+    --lab-spark-grid: #dce3ea;
+    --lab-spark-threshold: rgba(207, 34, 46, 0.72);
+    --lab-spark-area: rgba(9, 105, 218, 0.11);
+    --lab-spark-line: #0969da;
+    --lab-spark-stroke-width: 1.6;
+    --lab-core-track: rgba(31, 35, 40, 0.07);
+    --lab-core-fill: #1a7f37;
+
+    /* GitHub Primer 6px Geometry & Subtle Paper Lift */
+    --lab-radius-card: 8px;
+    --lab-radius-panel: 6px;
+    --lab-radius-row: 6px;
+    --lab-radius-tag: 4px;
+    --lab-card-border: 1px solid #d0d7de;
+    --lab-card-shadow: 0 1px 2px rgba(31, 35, 40, 0.04);
+    --lab-item-shadow: none;
+    --lab-header-bg: #ffffff;
+    --lab-header-border: #d0d7de;
+    --lab-header-shadow: 0 1px 2px rgba(31, 35, 40, 0.04);
+    --lab-menu-shadow: 0 8px 24px rgba(31, 35, 40, 0.14);
+}
+
+/* Signature: Typora GitHub clean H2 bottom divider & Primer hover/link cues */
+:root[data-lab-theme="typora-github"] .widget-header {
+    padding: 0 2px 6px;
+    border-bottom: 1px solid #d8dee4;
+    margin-bottom: 10px;
+}
+
+/* Normal accent meters in GitHub Green for instant healthy-vs-warn-vs-alert readability */
+:root[data-lab-theme="typora-github"] .lab-meter-fill.lab-fill-accent {
+    background: var(--lab-ok);
+}
+
+/* Markdown inline-code feel on port/artifact tags */
+:root[data-lab-theme="typora-github"] .lab-svc-port,
+:root[data-lab-theme="typora-github"] .lab-art-tag {
+    background: #eff2f5;
+    border-color: #d8dee4;
+    color: #1f2328;
+}
+
+:root[data-lab-theme="typora-github"] .lab-svc-card {
+    background: #ffffff;
+}
+
+:root[data-lab-theme="typora-github"] .lab-svc-card:hover {
+    background: #f6f8fa;
+    border-color: #0969da;
+}
+
+:root[data-lab-theme="typora-github"] .lab-svc-card:hover .lab-svc-title {
+    color: #0969da;
+}
+
+/* Subtle GitHub Primer data colors on GPU sparklines */
+:root[data-lab-theme="typora-github"] .lab-gpu-panel .lab-spark-card:nth-child(2):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #1a7f37;
+}
+:root[data-lab-theme="typora-github"] .lab-gpu-panel .lab-spark-card:nth-child(2):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(26, 127, 55, 0.11);
+}
+:root[data-lab-theme="typora-github"] .lab-gpu-panel .lab-spark-card:nth-child(4):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #bf8700;
+}
+:root[data-lab-theme="typora-github"] .lab-gpu-panel .lab-spark-card:nth-child(4):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(191, 135, 0, 0.12);
+}

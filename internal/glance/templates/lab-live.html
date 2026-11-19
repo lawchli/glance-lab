@@ -1,0 +1,48 @@
+{{ template "widget-base.html" . }}
+
+{{ define "widget-content" }}
+<div class="lab-live-panel">
+    {{ range .Groups }}
+    {{ if or .Entries (not .Available) (eq (len $.Groups) 1) }}
+    <section class="lab-output-group" data-lab-part="live-group-{{ .Key }}">
+        <h3 class="lab-section-subhead">{{ .Label }}</h3>
+        {{ if .Entries }}
+        <ul class="lab-flat-list">
+            {{ range .Entries }}
+            <li class="lab-output-item">
+                <div class="lab-output-heading">
+                    <span class="lab-label-with-icon"><strong>{{ .Name }}</strong>{{ if .Description }}<span class="lab-output-kind">{{ .Description }}</span>{{ end }}</span>
+                    <span class="lab-label-with-icon lab-output-status"{{ if .Time }} title="采样或写入于 {{ .Time }}"{{ end }}><i class="lab-status-dot lab-status-{{ .State }}" aria-hidden="true"></i>{{ .Status }}</span>
+                </div>
+                {{ if .Progress }}
+                <div class="lab-output-progress" title="{{ .Progress.Raw }}">
+                    <div class="lab-meter-track" role="progressbar" aria-label="{{ .Name }} 进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ printf "%.1f" .Progress.Percent }}">
+                        <div class="lab-meter-fill lab-fill-accent" style="width: {{ printf "%.1f" .Progress.Percent }}%"></div>
+                    </div>
+                    <span class="lab-num">{{ printf "%.1f" .Progress.Percent }}%</span>
+                </div>
+                {{ end }}
+                {{ if .Output }}
+                <details data-lab-detail="output-{{ .Icon }}-{{ .Name }}">
+                    <summary class="lab-log-summary">查看输出</summary>
+                    <pre class="lab-output-full lab-num" tabindex="0">{{ .Output }}</pre>
+                </details>
+                <pre class="lab-output-preview lab-num">{{ .Preview }}</pre>
+                {{ else }}
+                <p class="lab-muted lab-output-empty">暂无输出</p>
+                {{ end }}
+            </li>
+            {{ end }}
+        </ul>
+        {{ else if not .Available }}
+        <p class="lab-empty-inline">采集器未响应</p>
+        {{ else }}
+        <p class="lab-empty-inline">没有匹配的来源</p>
+        {{ end }}
+    </section>
+    {{ end }}
+    {{ else }}
+    <p class="lab-empty-inline">未配置输出</p>
+    {{ end }}
+</div>
+{{ end }}

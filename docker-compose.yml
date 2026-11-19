@@ -1,0 +1,49 @@
+# Alternative to the systemd install. Linux hosts only (host networking, host /proc).
+# The tmux and usage feeders still run on the host:  deploy/install.sh --feeders
+#
+#   cp config/glance.example.yml config/glance.yml        # then edit
+#   cp config/collector.docker.json config/collector.json  # paths are container paths
+#   echo "GLANCE_LAB_UID=$(id -u)" > .env; echo "GLANCE_LAB_GID=$(id -g)" >> .env
+#   docker compose up -d --build
+name: glance-lab
+
+services:
+  glance-lab:
+    build: .
+    image: glance-lab:local
+    network_mode: host            # reach the collector on 127.0.0.1 and ping host services
+    user: "${GLANCE_LAB_UID:-1000}:${GLANCE_LAB_GID:-1000}"
+    environment:
+      GLANCE_LAB_HOST: ${GLANCE_LAB_HOST:-127.0.0.1}
+      GLANCE_LAB_PORT: ${GLANCE_LAB_PORT:-8000}
+      GLANCE_LAB_SERVICES_FILE: /data/state/services.json   # services edited in the page
+    volumes:
+      - ./config/glance.yml:/app/config/glance.yml:ro
+      - ${HOME}/.local/state/glance-lab:/data/state
+    depends_on: [collector]
+    restart: unless-stopped
+
+  collector:
+    image: glance-lab:local
+    network_mode: host            # listens on 127.0.0.1:8002
+    user: "${GLANCE_LAB_UID:-1000}:${GLANCE_LAB_GID:-1000}"   # must be able to read your session folders
+    entrypoint: ["/app/glance-lab-collector", "-config", "/app/config/collector.json"]
+    read_only: true
+    tmpfs: [/tmp]
+    volumes:
+      - ./config/collector.json:/app/config/collector.json:ro
+      - /proc:/hostproc:ro                                   # host processes and CPU
+      - ${HOME}/.local/state/glance-lab:/data/state:ro          # written by the host feeders
+      - ${HOME}/.claude/projects:/data/claude:ro
+      - ${HOME}/.codex/sessions:/data/codex:ro
+      - ${HOME}/.gemini/antigravity-cli/conversations:/data/antigravity:ro
+      - ${HOME}/runs:/data/runs:ro                           # training logs (TensorBoard, JSONL, MLflow)
+    # GPU: needs the NVIDIA Container Toolkit (it injects nvidia-smi). Remove this block on CPU-only hosts.
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu, utility]
+    restart: unless-stopped

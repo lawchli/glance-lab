@@ -1,0 +1,122 @@
+[
+  {
+    "slug": "high-contrast",
+    "name": "高对比度纯黑",
+    "group": "高对比",
+    "scheme": "dark",
+    "bg": "#000000",
+    "card": "#0b0b0d",
+    "accent": "#f5f5f7",
+    "desc": "Unslop 纯黑高对比，WCAG AAA 级清晰层次"
+  },
+  {
+    "slug": "tokyo-night",
+    "name": "Tokyo Night",
+    "group": "编辑器深色",
+    "scheme": "dark",
+    "bg": "#1a1b26",
+    "card": "#24283b",
+    "accent": "#7aa2f7",
+    "desc": "VS Code 深靛夜色"
+  },
+  {
+    "slug": "monokai-pro",
+    "name": "Monokai Pro",
+    "group": "编辑器深色",
+    "scheme": "dark",
+    "bg": "#221f22",
+    "card": "#2d2a2e",
+    "accent": "#ffd866",
+    "desc": "暖炭灰与经典语法高亮"
+  },
+  {
+    "slug": "catppuccin-mocha",
+    "name": "Catppuccin Mocha",
+    "group": "编辑器深色",
+    "scheme": "dark",
+    "bg": "#181825",
+    "card": "#1e1e2e",
+    "accent": "#89b4fa",
+    "desc": "柔和摩卡粉彩，夜间护眼"
+  },
+  {
+    "slug": "gruvbox-dark",
+    "name": "Gruvbox Retro",
+    "group": "编辑器深色",
+    "scheme": "dark",
+    "bg": "#1d2021",
+    "card": "#282828",
+    "accent": "#fabd2f",
+    "desc": "复古暖棕示波器风格"
+  },
+  {
+    "slug": "nord",
+    "name": "Nord Polar",
+    "group": "编辑器深色",
+    "scheme": "dark",
+    "bg": "#242933",
+    "card": "#2e3440",
+    "accent": "#88c0d0",
+    "desc": "北欧冰原清冷极简"
+  },
+  {
+    "slug": "typora-newsprint",
+    "name": "Typora Newsprint",
+    "group": "浅色与阅读",
+    "scheme": "light",
+    "bg": "#f3f2ee",
+    "card": "#faf9f5",
+    "accent": "#1b4965",
+    "desc": "纸墨报刊风格，衬线标题"
+  },
+  {
+    "slug": "typora-github",
+    "name": "Typora GitHub",
+    "group": "浅色与阅读",
+    "scheme": "light",
+    "bg": "#f6f8fa",
+    "card": "#ffffff",
+    "accent": "#0969da",
+    "desc": "清爽白底技术文档风"
+  },
+  {
+    "slug": "solarized-light",
+    "name": "Solarized Light",
+    "group": "浅色与阅读",
+    "scheme": "light",
+    "bg": "#eee8d5",
+    "card": "#fdf6e3",
+    "accent": "#2aa198",
+    "desc": "经典暖米低蓝光护眼浅色"
+  },
+  {
+    "slug": "catppuccin-latte",
+    "name": "Catppuccin Latte",
+    "group": "浅色与阅读",
+    "scheme": "light",
+    "bg": "#e6e9ef",
+    "card": "#f8f9fc",
+    "accent": "#1e66f5",
+    "desc": "清凉柔圆拿铁，Mocha 日间版"
+  },
+  {
+    "slug": "starship-powerline",
+    "name": "Starship Powerline",
+    "group": "终端风格",
+    "scheme": "dark",
+    "bg": "#14161c",
+    "card": "#1b1e26",
+    "accent": "#769ff0",
+    "desc": "Starship 箭头分段页头与状态条"
+  },
+  {
+    "slug": "p10k-rainbow",
+    "name": "p10k Rainbow",
+    "group": "终端风格",
+    "scheme": "dark",
+    "bg": "#0d1117",
+    "card": "#161b22",
+    "accent": "#58a6ff",
+    "desc": "Powerlevel10k 斜切彩段与连接线"
+  }
+]

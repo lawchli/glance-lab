@@ -1,0 +1,129 @@
+# glance-lab example page. Copy to ~/.config/glance-lab/glance.yml (the installer does this once)
+# and edit freely: Glance reloads this file on save.
+#
+# ${GLANCE_LAB_HOST} and ${GLANCE_LAB_PORT} come from ~/.config/glance-lab/glance-lab.env (systemd)
+# or from the compose file (Docker). Every other Glance option still works, see docs/configuration.md.
+# The lab-* widgets read the collector at http://127.0.0.1:8002 unless you set `url:` / `collector-url:`.
+#
+# In the page itself viewers can: filter by section (hardware / sessions / services / lab) in the
+# header, switch between 2 and 3 columns, drag, hide or collapse widgets, pick chart styles per
+# metric from each widget's menu, change the theme, and add or edit service cards. Those choices
+# live in the viewer's browser (or, for services, in GLANCE_LAB_SERVICES_FILE); this file stays the default.
+
+server:
+  host: ${GLANCE_LAB_HOST}
+  port: ${GLANCE_LAB_PORT}
+  # Themes and fonts. Relative paths are resolved against the working directory, then the
+  # config directory, then its parent. The systemd units and the Docker image run from a
+  # directory that contains extras/.
+  assets-path: extras
+
+branding:
+  hide-footer: true
+  app-name: glance-lab
+
+theme:
+  background-color: 225 18 8
+  primary-color: 151 49 53
+  contrast-multiplier: 1.1
+  disable-picker: true     # glance-lab has its own theme switcher in the header
+
+pages:
+  - name: Workstation
+    width: wide
+    columns:
+      # Optional per widget:  section: hw | sessions | portal | lab   (header filter group)
+      #                       span: 1 | 2                              (grid columns it takes)
+      - size: small
+        widgets:
+          - type: lab-gpu
+            title: GPU
+            cache: 1s
+            # vram-threshold-gb: 7.5   # limit line and alert above it (default: 95% of each card)
+            temp-threshold-c: 80
+            default-power-limit: 140   # watts, when the driver reports none (laptops, WSL)
+            max-sm-clock: 2600
+
+          - type: lab-cpu
+            title: CPU
+            cache: 1s
+            cpu-warn-pct: 85
+
+          - type: lab-memory
+            title: Memory
+            cache: 1s
+            mem-warn-pct: 85
+
+          - type: lab-disks
+            title: Disks
+            cache: 1s
+            # On WSL, add "/mnt/c" to the collector's disk_paths for a Windows C: meter
+            c-drive-warn-gb: 30
+
+          - type: lab-tmux
+            title: tmux
+            cache: 5s
+            roles:                      # optional labels for known sessions
+              - session: train
+                label: Training
+                pinned: true
+
+      - size: full
+        widgets:
+          - type: lab-services
+            title: Services
+            cache: 15s
+            groups:
+              - title: Experiments
+                services:
+                  - title: TensorBoard
+                    description: Training scalars
+                    url: http://localhost:6006/
+                    icon: trending-up
+                    optional: true          # grey "not running" instead of an error
+                  - title: Jupyter
+                    description: Notebooks
+                    url: http://localhost:8888/lab
+                    icon: file-text
+                    optional: true
+              - title: Apps
+                services:
+                  - title: Example app
+                    description: Anything with an HTTP port
+                    url: http://localhost:3000/
+                    # check-url: http://127.0.0.1:3000/healthz   # what the server pings (default: url)
+                    icon: globe
+
+          # Pick runs and tags in the widget itself; these are the curves it opens with.
+          - type: lab-training
+            title: Training curves
+            span: 2
+            cache: 10s
+            smoothing: 0.6
+            series:
+              - source: tensorboard     # a "training" source name from the collector config
+                run: my-run
+                tag: train/loss
+
+          - type: lab-tensorboard
+            title: TensorBoard
+            span: 2
+            cache: 15s
+            tb-url: http://localhost:6006/
+
+      - size: small
+        widgets:
+          - type: lab-usage
+            title: Quotas
+            cache: 15s
+
+          - type: lab-agents
+            title: AI sessions
+            cache: 2s
+            max-sessions: 6
+
+          - type: lab-live
+            title: Live output
+            cache: 2s
+            sessions: [train]           # tmux session names to tail
+            logs: [jobs]                # log names from the collector config

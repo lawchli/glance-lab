@@ -1,0 +1,22 @@
+[Unit]
+Description=glance-lab dashboard (Glance fork)
+Documentation=https://github.com/lawchli/glance-lab/blob/main/docs/glance-lab/DEPLOY.md
+After=network-online.target glance-lab-collector.service
+Wants=glance-lab-collector.service
+
+[Service]
+Type=simple
+# GLANCE_LAB_HOST / GLANCE_LAB_PORT are used by glance.yml (server.host / server.port).
+Environment=GLANCE_LAB_HOST=127.0.0.1 GLANCE_LAB_PORT=8000
+# Services added or edited in the page are saved here.
+Environment=GLANCE_LAB_SERVICES_FILE=%h/.local/state/glance-lab/services.json
+EnvironmentFile=-%h/.config/glance-lab/glance-lab.env
+# extras/ (themes, fonts) is resolved relative to this directory.
+WorkingDirectory=%h/.local/share/glance-lab
+ExecStart=%h/.local/share/glance-lab/bin/glance-lab --config %h/.config/glance-lab/glance.yml
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

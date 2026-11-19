@@ -32,7 +32,74 @@
             </div>
             <nav class="desktop-navigation flex grow hide-scrollbars">
                 {{ template "navigation-links" . }}
+                <div class="lab-header-jumps" id="lab-section-tabs" role="group" aria-label="只看一类组件">
+                    <a href="#hw" class="lab-jump-link" data-lab-view="hw" aria-pressed="false">硬件</a>
+                    <a href="#sessions" class="lab-jump-link" data-lab-view="sessions" aria-pressed="false">会话</a>
+                    <a href="#portal" class="lab-jump-link" data-lab-view="portal" aria-pressed="false">门户</a>
+                    <a href="#lab" class="lab-jump-link" data-lab-view="lab" aria-pressed="false">实验</a>
+                </div>
             </nav>
+            <div class="lab-live-indicator self-center" id="lab-live-indicator" title="刷新间隔">
+                <span class="lab-status-dot {{ if eq .Request.LabRefreshKey "off" }}lab-status-idle{{ else }}lab-status-ok{{ end }}" id="lab-live-dot"></span>
+                <span class="lab-live-text lab-num" id="lab-live-time">{{ if eq .Request.LabRefreshKey "off" }}已暂停{{ else }}已连接{{ end }}</span>
+                <span class="lab-live-sep" aria-hidden="true">·</span>
+                <label class="lab-refresh-picker">
+                    <span class="visually-hidden">自动刷新间隔</span>
+                    <select class="lab-refresh-select lab-num" id="lab-refresh-select" aria-label="自动刷新间隔">
+                        {{- range .Request.LabRefreshOptions }}
+                        <option value="{{ .Key }}"{{ if eq .Key $.Request.LabRefreshKey }} selected{{ end }}>{{ .Label }}</option>
+                        {{- else }}
+                        <option value="1s" selected>1 秒</option>
+                        <option value="2s">2 秒</option>
+                        <option value="5s">5 秒</option>
+                        <option value="10s">10 秒</option>
+                        <option value="30s">30 秒</option>
+                        <option value="off">暂停</option>
+                        {{- end }}
+                    </select>
+                    <svg class="lab-refresh-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5"/></svg>
+                </label>
+            </div>
+            <div class="lab-cols-switch self-center" id="lab-cols-switch" role="group" aria-label="显示栏数" title="切换 2 栏或 3 栏布局">
+                <button type="button" class="lab-cols-btn lab-num" data-lab-cols="2" aria-pressed="false">2栏</button>
+                <button type="button" class="lab-cols-btn lab-num" data-lab-cols="3" aria-pressed="false">3栏</button>
+            </div>
+            <button type="button" class="lab-layout-btn self-center" id="lab-layout-btn" aria-pressed="false" aria-label="调整组件布局" title="调整组件布局（拖动 / 大小 / 隐藏 / 恢复默认）">
+                {{ labIcon "layout-grid" "lab-icon-sm" }}
+                <span class="lab-layout-btn-label">布局</span>
+                <span class="lab-layout-hidden-badge lab-num" id="lab-layout-hidden-badge" hidden>0</span>
+            </button>
+            {{ if .Request.LabThemeGroups }}
+            <div class="lab-theme-switcher self-center" id="lab-theme-switcher">
+                <button type="button" class="lab-theme-btn" id="lab-theme-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="切换界面主题" title="切换界面主题">
+                    <span class="lab-theme-swatch" id="lab-theme-btn-swatch" style="--sw-bg: {{ .Request.LabTheme.Bg }}; --sw-card: {{ .Request.LabTheme.Card }}; --sw-accent: {{ .Request.LabTheme.Accent }};" aria-hidden="true"></span>
+                    <span class="lab-theme-btn-label" id="lab-theme-btn-label">{{ .Request.LabTheme.Name }}</span>
+                    <svg class="lab-theme-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+                </button>
+                <div class="lab-theme-menu" id="lab-theme-menu" role="listbox" aria-label="候选主题列表" hidden>
+                    <div class="lab-theme-menu-head">
+                        <span>界面主题</span>
+                        <span class="lab-muted lab-num">{{ len .Request.LabThemes }} 套</span>
+                    </div>
+                    <div class="lab-theme-menu-body">
+                        {{ range .Request.LabThemeGroups }}
+                        <div class="lab-theme-group-label">{{ .Name }}</div>
+                        {{ range .Themes }}
+                        <button type="button" class="lab-theme-opt{{ if eq .Slug $.Request.LabTheme.Slug }} is-active{{ end }}" role="option" aria-selected="{{ if eq .Slug $.Request.LabTheme.Slug }}true{{ else }}false{{ end }}" data-theme-slug="{{ .Slug }}">
+                            <span class="lab-theme-opt-swatch" style="--sw-bg: {{ .Bg }}; --sw-card: {{ .Card }}; --sw-accent: {{ .Accent }};" aria-hidden="true"></span>
+                            <span class="lab-theme-opt-info">
+                                <span class="lab-theme-opt-name">{{ .Name }}</span>
+                                <span class="lab-theme-opt-desc">{{ .Desc }}</span>
+                            </span>
+                            <span class="lab-theme-opt-badge">{{ if eq .Scheme "light" }}浅{{ else }}深{{ end }}</span>
+                            <svg class="lab-theme-opt-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>
+                        </button>
+                        {{ end }}
+                        {{ end }}
+                    </div>
+                </div>
+            </div>
+            {{ end }}
             {{ if not .App.Config.Theme.DisablePicker }}
             <div class="theme-picker self-center" data-popover-type="html" data-popover-position="below" data-popover-show-delay="0">
                 <div class="current-theme-preview">
@@ -104,8 +171,10 @@
     </div>
 
     <div class="content-bounds grow{{ if .Page.Width }} content-bounds-{{ .Page.Width }}{{ end }}">
-        <main class="page{{ if .Page.CenterVertically }} center-vertically{{ end }}" id="page" aria-live="polite" aria-busy="true">
+        <main class="page{{ if .Page.CenterVertically }} center-vertically{{ end }}" id="page" aria-busy="true">
             <h1 class="visually-hidden">{{ .Page.Title }}</h1>
+            <div class="lab-layout-bar" id="lab-layout-bar" hidden></div>
+            <div class="visually-hidden" id="lab-layout-live" aria-live="polite"></div>
             <div class="page-content" id="page-content"></div>
             <div class="page-loading-container">
                 <div class="visually-hidden">Loading</div>

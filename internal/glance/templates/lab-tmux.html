@@ -1,0 +1,102 @@
+{{ template "widget-base.html" . }}
+
+{{ define "widget-content" }}
+{{ if not .Available }}
+<div class="lab-empty-state lab-empty-alert">tmux 暂不可用</div>
+{{ else }}
+<div class="lab-tmux-panel lab-mode-{{ .DisplayMode }}" id="sec-tmux">
+    <div class="lab-section-subhead lab-subhead-first">
+        <span>会话 ({{ len .Sessions }})</span>
+        <span class="lab-muted lab-num">
+            {{ if .Stale }}<span class="lab-text-warn">延迟</span>{{ else }}{{ .AttachedCount }} 已连{{ end }}
+        </span>
+    </div>
+
+    {{ if eq .DisplayMode "compact" }}
+    <ul class="lab-tmux-compact-grid">
+        {{ range .Sessions }}
+        <li class="lab-row-item lab-tmux-chip" title="{{ .Name }}{{ if .ActiveCmd }} · {{ .ActiveCmd }}{{ end }}{{ if .ActivePath }} · {{ .ActivePath }}{{ end }} · {{ .Windows }}w">
+            <span class="lab-status-dot {{ if .Attached }}lab-status-ok{{ else }}lab-status-idle{{ end }}"></span>
+            <span class="lab-tmux-chip-name lab-num text-truncate">{{ .Name }}</span>
+            {{ if .ActiveCmd }}<code class="lab-tmux-cmd">{{ .ActiveCmd }}</code>{{ end }}
+            <span class="lab-muted lab-num">{{ .Windows }}w{{ if .PaneCount }}·{{ .PaneCount }}p{{ end }}</span>
+        </li>
+        {{ end }}
+    </ul>
+    {{ else if eq .DisplayMode "detailed" }}
+    <ul class="lab-flat-list lab-tmux-list">
+        {{ range .Sessions }}
+        {{ template "lab-tmux-row" . }}
+        {{ end }}
+    </ul>
+    {{ else }}
+    <ul class="lab-flat-list lab-tmux-list">
+        {{ range $ti, $s := .Sessions }}
+        {{ if lt $ti 5 }}
+        {{ template "lab-tmux-row" $s }}
+        {{ end }}
+        {{ end }}
+    </ul>
+    {{ if gt (len .Sessions) 5 }}
+    <details class="lab-more" data-lab-detail="tmux-more">
+        <summary class="lab-more-summary">其余会话 ({{ sub (len .Sessions) 5 }})</summary>
+        <ul class="lab-flat-list lab-extra-list lab-tmux-list">
+            {{ range $ti, $s := .Sessions }}
+            {{ if ge $ti 5 }}
+            {{ template "lab-tmux-row" $s }}
+            {{ end }}
+            {{ end }}
+        </ul>
+    </details>
+    {{ end }}
+    {{ end }}
+</div>
+{{ end }}
+{{ end }}
+
+{{ define "lab-tmux-row" }}
+<li class="lab-flat-row lab-tmux-item">
+    <details class="lab-tmux-card" data-lab-detail="tmux-{{ .Name }}" data-lab-tmux-session="{{ .Name }}">
+        <summary class="lab-tmux-summary">
+            <div class="lab-tmux-top">
+                <div class="lab-row-main">
+                    <span class="lab-status-dot {{ if .Attached }}lab-status-ok{{ else }}lab-status-idle{{ end }}" title="{{ if .Attached }}终端已连接{{ else }}后台运行{{ end }}"></span>
+                    <span class="lab-tmux-name lab-num">{{ .Name }}</span>
+                    {{ if .Role }}<span class="lab-muted text-truncate">{{ .Role }}</span>{{ end }}
+                    {{ if .ActiveCmd }}<code class="lab-tmux-cmd">{{ .ActiveCmd }}</code>{{ end }}
+                </div>
+                <div class="lab-row-meta lab-num">
+                    <span>{{ .Windows }}w{{ if gt .PaneCount 1 }}·{{ .PaneCount }}p{{ end }}</span>
+                    <span class="lab-overview-sep">·</span>
+                    {{ if .ActivityAt }}
+                    <span data-dynamic-relative-time="{{ .ActivityAt }}">{{ .ActivityText }}</span>
+                    {{ else }}
+                    <span data-dynamic-relative-time="{{ .CreatedAt }}">{{ .CreatedText }}</span>
+                    {{ end }}
+                </div>
+            </div>
+            {{ if or .ActivePath .LastLine }}
+            <div class="lab-tmux-preview">
+                {{ if .ActivePath }}<span class="lab-tmux-path lab-num">{{ .ActivePath }}</span>{{ end }}
+                {{ if .LastLine }}<span class="lab-tmux-lastline lab-num">{{ .LastLine }}</span>{{ end }}
+            </div>
+            {{ end }}
+        </summary>
+        <div class="lab-tmux-body">
+            {{ if .WindowList }}
+            <div class="lab-tmux-panes">
+                {{ range $wi, $win := .WindowList }}
+                {{ range $pi, $pane := $win.Panes }}
+                <button type="button" class="lab-tmux-pane-btn{{ if eq $pane.Target $.ActiveTarget }} is-active{{ end }}" data-lab-tmux-session="{{ $.Name }}" data-lab-tmux-pane="{{ $pane.Target }}" title="{{ $pane.Command }}{{ if $pane.Path }} · {{ $pane.Path }}{{ end }}">
+                    <span class="lab-num">{{ $pane.Target }}</span>{{ if $win.Name }}<span>{{ $win.Name }}</span>{{ end }}{{ if $pane.Command }}<code>{{ $pane.Command }}</code>{{ end }}
+                </button>
+                {{ end }}
+                {{ end }}
+            </div>
+            {{ end }}
+            <pre class="lab-tmux-tail lab-num" data-lab-tmux-tail="{{ .Name }}">{{ if .TailLines }}{{ range $i, $line := .TailLines }}{{ if $i }}
+{{ end }}{{ $line }}{{ end }}{{ else }}暂无输出{{ end }}</pre>
+        </div>
+    </details>
+</li>
+{{ end }}

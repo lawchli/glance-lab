@@ -1,0 +1,16 @@
+[Unit]
+Description=glance-lab collector (read-only host metrics on 127.0.0.1:8002)
+Documentation=https://github.com/lawchli/glance-lab/blob/main/docs/glance-lab/DEPLOY.md
+After=glance-lab-tmux.service
+
+[Service]
+Type=simple
+ExecStart=%h/.local/share/glance-lab/bin/glance-lab-collector -config %h/.config/glance-lab/collector.json
+# Optional bubblewrap sandbox: see sandbox.conf.example in this folder.
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+Nice=10
+
+[Install]
+WantedBy=default.target

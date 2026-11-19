@@ -1,0 +1,2 @@
+index, name, uuid, utilization.gpu [%], utilization.memory [%], memory.used [MiB], memory.total [MiB], power.draw [W], power.limit [W], temperature.gpu, fan.speed [%], clocks.current.sm [MHz], clocks.current.memory [MHz], pstate
+0, NVIDIA GeForce RTX 4070 Laptop GPU, GPU-00000000-1111-2222-3333-444444444444, 1 %, 0 %, 906 MiB, 8188 MiB, 3.92 W, [N/A], 44, [N/A], 300 MHz, 405 MHz, P8

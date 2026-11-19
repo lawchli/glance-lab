@@ -3,3 +3,12 @@
 /playground
 /.idea
 /glance*.yml
+
+# glance-lab: local config and runtime files
+/config/glance.yml
+/config/collector.json
+/.env
+/var
+/collector/glance-lab-collector
+/glance-lab
+__pycache__/

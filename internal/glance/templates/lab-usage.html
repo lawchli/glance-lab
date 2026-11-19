@@ -1,0 +1,162 @@
+{{ template "widget-base.html" . }}
+
+{{ define "widget-content" }}
+<div class="lab-usage-panel lab-mode-{{ .DisplayMode }}" id="sec-usage">
+    {{ range .Providers }}
+    <div class="lab-usage-block lab-usage-mode-{{ .Mode }}">
+        <div class="lab-usage-header">
+            <div class="lab-usage-title">
+                <span class="lab-status-dot {{ if .Available }}lab-status-ok{{ else }}lab-status-idle{{ end }}"></span>
+                {{ labAgentIcon .Kind "lab-icon-brand" }}
+                <strong>{{ .Name }}</strong>
+                {{ if .Plan }}<span class="lab-muted">{{ .Plan }}</span>{{ end }}
+            </div>
+            {{ if not .Available }}<span class="lab-muted lab-num">{{ .Status }}</span>{{ end }}
+        </div>
+
+        {{ if .Windows }}
+            {{ if eq .Mode "gauge" }}
+            <div class="lab-usage-gauges">
+                {{ range .Windows }}
+                <div class="lab-gauge-card lab-gauge-card-compact{{ if .Alert }} lab-gauge-card-alert{{ end }}">
+                    <div class="lab-gauge-head">
+                        <span class="lab-gauge-title" title="{{ .Label }}{{ if .Extra }} · 附加额度{{ end }}">{{ .Label }}</span>
+                    </div>
+                    <div class="lab-gauge-dial lab-gauge-dial-sm">
+                        <svg viewBox="0 0 100 100" class="lab-gauge-svg" aria-hidden="true">
+                            <path d="{{ .Gauge.TrackPath }}" class="lab-gauge-track"/>
+                            {{ if not .Gauge.IsEmpty }}
+                            <path d="{{ .Gauge.TrackPath }}" class="lab-gauge-fill{{ if eq .Gauge.FillLevel "alert" }} lab-gauge-fill-alert{{ else if eq .Gauge.FillLevel "warn" }} lab-gauge-fill-warn{{ else if eq .Gauge.FillLevel "accent" }} lab-gauge-fill-accent{{ end }}" stroke-dasharray="{{ .Gauge.FilledLen }} {{ .Gauge.ArcLen }}"/>
+                            {{ end }}
+                            {{ if .Gauge.HasTick }}
+                            <line x1="{{ .Gauge.TickX1 }}" y1="{{ .Gauge.TickY1 }}" x2="{{ .Gauge.TickX2 }}" y2="{{ .Gauge.TickY2 }}" class="lab-gauge-tick"/>
+                            {{ end }}
+                        </svg>
+                        <div class="lab-gauge-center lab-num">
+                            <span class="lab-gauge-val{{ if .Alert }} lab-text-alert{{ else if .Warn }} lab-text-warn{{ end }}">{{ if .Available }}{{ .PctText }}{{ else }}--{{ end }}</span>
+                        </div>
+                    </div>
+                    <div class="lab-gauge-sub lab-num text-truncate" title="{{ .ResetText }}">{{ .ResetText }}</div>
+                </div>
+                {{ end }}
+            </div>
+
+            {{ else if eq .Mode "graph" }}
+            <div class="lab-usage-graphs">
+                {{ range .Windows }}
+                <div class="lab-graph-card lab-graph-card-compact{{ if .Alert }} lab-spark-card-alert{{ end }}">
+                    <div class="lab-graph-head">
+                        <span class="lab-spark-title" title="{{ .Label }}{{ if .Extra }} · 附加额度{{ end }}">{{ .Label }}</span>
+                        <span class="lab-graph-live lab-num{{ if .Alert }} lab-text-alert{{ else if .Warn }} lab-text-warn{{ end }}">{{ if .Available }}{{ .PctText }}{{ else }}--{{ end }}</span>
+                    </div>
+                    <div class="lab-spark-canvas">
+                        <svg viewBox="0 0 240 42" preserveAspectRatio="none" class="lab-spark-svg" aria-hidden="true">
+                            <line x1="0" y1="21" x2="240" y2="21" class="lab-spark-gridline"/>
+                            {{ if .Spark.HasThreshold }}
+                            <line x1="0" y1="{{ printf "%.1f" .Spark.ThresholdY }}" x2="240" y2="{{ printf "%.1f" .Spark.ThresholdY }}" class="lab-spark-threshold"/>
+                            {{ end }}
+                            {{ if .Spark.HasData }}
+                            <path d="{{ .Spark.AreaPath }}" class="lab-spark-area{{ if .Spark.Alert }} lab-spark-area-alert{{ end }}"/>
+                            <path d="{{ .Spark.LinePath }}" class="lab-spark-line{{ if .Spark.Alert }} lab-spark-line-alert{{ end }}" vector-effect="non-scaling-stroke"/>
+                            {{ end }}
+                        </svg>
+                    </div>
+                    <div class="lab-graph-foot lab-num">
+                        <span class="lab-muted text-truncate" title="{{ .ResetText }}">{{ .ResetText }}</span>
+                    </div>
+                </div>
+                {{ end }}
+            </div>
+
+            {{ else if eq .Mode "text" }}
+            <div class="lab-usage-texts">
+                {{ range .Windows }}
+                <div class="lab-usage-text-row">
+                    <span class="lab-usage-win-label">{{ .Label }}{{ if .Extra }} <span class="lab-muted">· 附加</span>{{ end }}</span>
+                    <span class="lab-usage-win-meta lab-num">
+                        <strong class="{{ if .Alert }}lab-text-alert{{ else if .Warn }}lab-text-warn{{ else if .Available }}lab-text-primary{{ else }}lab-muted{{ end }}">
+                            {{ if .Available }}{{ .PctText }}{{ else }}--{{ end }}
+                        </strong>
+                        <span class="lab-overview-sep">·</span>
+                        <span class="lab-muted">{{ .ResetText }}</span>
+                    </span>
+                </div>
+                {{ end }}
+            </div>
+
+            {{ else }}
+            {{/* bar mode (default): show primary 2 windows; fold extra windows + details + pace */}}
+            <div class="lab-usage-windows">
+                {{ range $wi, $win := .Windows }}
+                {{ if lt $wi 2 }}
+                {{ template "lab-usage-win-bar" (dict "Win" $win "AlertPct" $.AlertPct) }}
+                {{ end }}
+                {{ end }}
+            </div>
+            {{ end }}
+        {{ end }}
+
+        {{ $hasExtraWins := and (eq .Mode "bar") (gt (len .Windows) 2) }}
+        {{ if or $hasExtraWins .Details .Pace }}
+            {{ if and (ne .Mode "bar") .Details }}
+            <dl class="lab-quota-details">
+                {{ range .Details }}<div><dt>{{ .Label }}</dt><dd class="lab-num">{{ .Value }}</dd></div>{{ end }}
+            </dl>
+            {{ end }}
+            <details class="lab-more" data-lab-detail="quota-{{ .Kind }}">
+                <summary class="lab-more-summary">
+                    {{- if .Pace -}}
+                        {{ range $i, $pace := .Pace }}{{ if $i }} · {{ end }}<span{{ if .Warn }} class="lab-quota-pace-warn"{{ end }}>{{ .Label }}{{ if .Summary }}{{ .Summary }}{{ end }}</span>{{ end }}
+                        {{- if or $hasExtraWins .Details }} · 更多{{ end -}}
+                    {{- else if $hasExtraWins -}}
+                        其余窗口 ({{ sub (len .Windows) 2 }}){{ if .Details }}与详情{{ end }}
+                    {{- else -}}
+                        重置与附加额度
+                    {{- end -}}
+                </summary>
+                <div class="lab-more-body">
+                    {{ if $hasExtraWins }}
+                    <div class="lab-usage-windows">
+                        {{ range $wi, $win := .Windows }}
+                        {{ if ge $wi 2 }}
+                        {{ template "lab-usage-win-bar" (dict "Win" $win "AlertPct" $.AlertPct) }}
+                        {{ end }}
+                        {{ end }}
+                    </div>
+                    {{ end }}
+                    {{ if and (eq .Mode "bar") .Details }}
+                    <dl class="lab-quota-details">
+                        {{ range .Details }}<div><dt>{{ .Label }}</dt><dd class="lab-num">{{ .Value }}</dd></div>{{ end }}
+                    </dl>
+                    {{ end }}
+                    {{ if .Pace }}
+                    <dl class="lab-quota-details">
+                        {{ range .Pace }}<div><dt>{{ .Label }}</dt><dd>{{ .Value }}</dd></div>{{ end }}
+                    </dl>
+                    {{ end }}
+                </div>
+            </details>
+        {{ end }}
+    </div>
+    {{ end }}
+</div>
+{{ end }}
+
+{{ define "lab-usage-win-bar" }}
+<div class="lab-usage-win">
+    <div class="lab-usage-win-top">
+        <span class="lab-usage-win-label">{{ .Win.Label }}{{ if .Win.Extra }} <span class="lab-muted">· 附加</span>{{ end }}</span>
+        <span class="lab-usage-win-meta lab-num">
+            <strong class="{{ if .Win.Alert }}lab-text-alert{{ else if .Win.Warn }}lab-text-warn{{ else if .Win.Available }}lab-text-primary{{ else }}lab-muted{{ end }}">
+                {{ if .Win.Available }}{{ .Win.PctText }}{{ else }}未就绪{{ end }}
+            </strong>
+            <span class="lab-overview-sep">·</span>
+            <span class="lab-muted">{{ .Win.ResetText }}</span>
+        </span>
+    </div>
+    <div class="lab-meter-track lab-usage-track">
+        <div class="lab-meter-fill{{ if .Win.Alert }} lab-fill-alert{{ else if .Win.Warn }} lab-fill-warn{{ else if .Win.Available }} lab-fill-accent{{ end }}" style="width: {{ printf "%.1f" .Win.UsedPct }}%"></div>
+        <div class="lab-meter-tick" style="left: {{ printf "%.0f" .AlertPct }}%" title="高用量警戒 {{ printf "%.0f" .AlertPct }}%"></div>
+    </div>
+</div>
+{{ end }}

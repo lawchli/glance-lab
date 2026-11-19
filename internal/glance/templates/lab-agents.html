@@ -1,0 +1,169 @@
+{{ template "widget-base.html" . }}
+
+{{ define "widget-content" }}
+{{ if not .Available }}
+<div class="lab-empty-state lab-empty-alert">AI 会话数据暂不可用</div>
+{{ else }}
+<div class="lab-agents-panel lab-mode-{{ .DisplayMode }}" id="sec-agents">
+    <div data-lab-part="agents-procs">
+    {{ if eq .DisplayMode "detailed" }}
+    <div class="lab-agents-summary lab-num">
+        <span class="lab-label-with-icon">{{ labAgentIcon "claude" "lab-icon-brand" }}<span>Claude {{ .ClaudeCount }}</span></span>
+        <span class="lab-label-with-icon">{{ labAgentIcon "agy" "lab-icon-brand" }}<span>Antigravity {{ .AgyCount }}</span></span>
+        <span class="lab-label-with-icon">{{ labAgentIcon "codex" "lab-icon-brand" }}<span>Codex {{ .CodexCount }}</span></span>
+    </div>
+    {{ end }}
+
+    <div class="lab-section-subhead lab-subhead-first">
+        <span>运行中进程</span>
+        <span class="lab-muted lab-num">{{ len .Processes }}</span>
+    </div>
+
+    {{ if .Processes }}
+        {{ if eq .DisplayMode "compact" }}
+        <ul class="lab-flat-list lab-list-compact">
+            {{ range .Processes }}
+            <li class="lab-flat-row lab-proc-row-compact" title="{{ .KindLabel }} {{ .ModeLabel }} {{ .Model }} (PID {{ .PID }})">
+                <span class="lab-status-dot lab-status-ok"></span>
+                {{ labAgentIcon .Kind "lab-icon-brand" }}
+                <span class="lab-agent-col">{{ .KindLabel }}</span>
+                <span class="lab-model-col lab-num text-truncate">{{ if .Model }}{{ .Model }}{{ else }}{{ .ModeLabel }}{{ end }}</span>
+                <span class="lab-row-meta lab-num">{{ .ElapsedText }}</span>
+            </li>
+            {{ end }}
+        </ul>
+        {{ else if eq .DisplayMode "detailed" }}
+        <ul class="lab-flat-list">
+            {{ range .Processes }}
+            <li class="lab-flat-row lab-proc-row-detailed">
+                <div class="lab-proc-top">
+                    <span class="lab-status-dot lab-status-ok"></span>
+                    {{ labAgentIcon .Kind "lab-icon-brand" }}
+                    <span class="lab-agent-col">{{ .KindLabel }}</span>
+                    <span class="lab-muted lab-num">{{ .ModeLabel }}</span>
+                    <span class="lab-model-col lab-num text-truncate" title="{{ .Model }}">{{ if .Model }}{{ .Model }}{{ else }}--{{ end }}</span>
+                    <span class="lab-row-meta lab-num">{{ .ElapsedText }}</span>
+                </div>
+                <div class="lab-proc-sub lab-num lab-muted">
+                    <span>PID {{ .PID }}</span>
+                    <span>模式 {{ .Mode }}</span>
+                </div>
+            </li>
+            {{ end }}
+        </ul>
+        {{ else }}
+        <ul class="lab-flat-list">
+            {{ range .Processes }}
+            <li class="lab-flat-row lab-proc-row">
+                <span class="lab-status-dot lab-status-ok"></span>
+                <span class="lab-agent-col lab-label-with-icon">{{ labAgentIcon .Kind "lab-icon-brand" }}<span>{{ .KindLabel }}</span></span>
+                <span class="lab-proc-mode lab-num lab-muted">{{ .ModeLabel }}</span>
+                <span class="lab-model-col lab-num text-truncate" title="{{ .Model }}">{{ if .Model }}{{ .Model }}{{ else }}--{{ end }}</span>
+                <span class="lab-row-meta lab-num" title="PID {{ .PID }}">{{ .ElapsedText }}</span>
+            </li>
+            {{ end }}
+        </ul>
+        {{ end }}
+    {{ else }}
+    <div class="lab-empty-inline">暂无运行中进程</div>
+    {{ end }}
+    </div>
+
+    <div class="lab-section-subhead">
+        <span>最近会话</span>
+        <span class="lab-muted lab-num" data-lab-part="agents-sess-meta">{{ .TotalMainSessions }}</span>
+    </div>
+
+    {{ if eq .DisplayMode "detailed" }}
+    <ul class="lab-flat-list">
+        {{ range .Sessions }}
+        {{ template "lab-session-row" . }}
+        {{ end }}
+    </ul>
+    {{ if .ExtraSessions }}
+    <details class="lab-more" data-lab-detail="extra-sessions">
+        <summary class="lab-more-summary">更多会话 ({{ len .ExtraSessions }})</summary>
+        <ul class="lab-flat-list lab-extra-list">
+            {{ range .ExtraSessions }}
+            {{ template "lab-session-row" . }}
+            {{ end }}
+        </ul>
+    </details>
+    {{ end }}
+    {{ else }}
+    <ul class="lab-flat-list{{ if eq .DisplayMode "compact" }} lab-list-compact{{ end }}">
+        {{ range $si, $s := .Sessions }}
+        {{ if lt $si 3 }}
+        {{ template "lab-session-row" $s }}
+        {{ end }}
+        {{ end }}
+    </ul>
+
+    {{ if or (gt (len .Sessions) 3) .ExtraSessions }}
+    <details class="lab-more" data-lab-detail="extra-sessions">
+        <summary class="lab-more-summary">更多会话 ({{ if gt (len .Sessions) 3 }}{{ add (sub (len .Sessions) 3) (len .ExtraSessions) }}{{ else }}{{ len .ExtraSessions }}{{ end }})</summary>
+        <ul class="lab-flat-list lab-extra-list">
+            {{ range $si, $s := .Sessions }}
+            {{ if ge $si 3 }}
+            {{ template "lab-session-row" $s }}
+            {{ end }}
+            {{ end }}
+            {{ range .ExtraSessions }}
+            {{ template "lab-session-row" . }}
+            {{ end }}
+        </ul>
+    </details>
+    {{ end }}
+    {{ end }}
+    {{ if .DetachedChildren }}
+    <details class="lab-more" data-lab-detail="detached-sessions">
+        <summary class="lab-more-summary">其他子代理 ({{ len .DetachedChildren }})</summary>
+        <ul class="lab-flat-list lab-extra-list">
+            {{ range .DetachedChildren }}{{ template "lab-session-row" . }}{{ end }}
+        </ul>
+    </details>
+    {{ end }}
+</div>
+{{ end }}
+{{ end }}
+
+{{ define "lab-session-row" }}
+<li class="lab-flat-item" data-lab-part="sess-{{ .Kind }}-{{ .ShortID }}">
+<div class="lab-flat-row lab-sess-row">
+    {{ if .IsRecent }}
+    <span class="lab-status-dot lab-status-ok" title="3 分钟内有写入"></span>
+    {{ else }}
+    <span class="lab-status-dot lab-status-idle"></span>
+    {{ end }}
+    <span class="lab-agent-col lab-label-with-icon">{{ labAgentIcon .Kind "lab-icon-brand" }}<span>{{ .KindLabel }}</span></span>
+    <span class="lab-id-col lab-num" title="会话 ID: {{ .ID }}">{{ .ShortID }}</span>
+    <span class="lab-size-col lab-num">{{ .SizeText }}</span>
+    <span class="lab-sub-col">
+        {{ if gt .SubagentCount 0 }}
+        <span class="lab-muted lab-num" title="该会话派生的子代理数量">+{{ .SubagentCount }} 子</span>
+        {{ end }}
+    </span>
+    <span class="lab-row-meta lab-num" data-dynamic-relative-time="{{ .ModifiedAt }}">{{ .RelativeText }}</span>
+</div>
+{{ if .HasEvents }}
+<details class="lab-agent-activity" data-lab-detail="{{ .Kind }}-{{ .ID }}">
+    <summary class="lab-log-summary">{{ if .Events }}{{ (index .Events 0).Label }}{{ else }}子代理{{ end }}</summary>
+    {{ template "lab-agent-events" .Events }}
+    {{ range .Children }}
+    <div class="lab-agent-child">子代理 <span class="lab-num" title="{{ .ID }}">{{ .ShortID }}</span></div>
+    {{ template "lab-agent-events" .Events }}
+    {{ end }}
+</details>
+{{ end }}
+</li>
+{{ end }}
+
+{{ define "lab-agent-events" }}
+{{ if . }}
+<ul class="lab-event-list">
+    {{ range . }}
+    <li><time class="lab-num" datetime="{{ .DateTime }}">{{ .Time }}</time><span title="{{ .Label }}">{{ .Label }}</span><span title="{{ .Preview }}">{{ .Preview }}</span></li>
+    {{ end }}
+</ul>
+{{ end }}
+{{ end }}

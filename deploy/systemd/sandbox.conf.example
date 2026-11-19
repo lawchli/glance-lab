@@ -1,0 +1,6 @@
+# Run the collector inside bubblewrap (needs the `bwrap` binary).
+# Install with:  systemctl --user edit glance-lab-collector   and paste the lines below,
+# or copy this file to ~/.config/systemd/user/glance-lab-collector.service.d/sandbox.conf
+[Service]
+ExecStart=
+ExecStart=%h/.local/share/glance-lab/scripts/sandbox-collector.sh %h/.local/share/glance-lab/bin/glance-lab-collector %h/.config/glance-lab/collector.json

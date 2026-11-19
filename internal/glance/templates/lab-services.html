@@ -1,0 +1,58 @@
+{{ template "widget-base.html" . }}
+
+{{ define "widget-content" }}
+<div class="lab-services-panel lab-mode-{{ .DisplayMode }}" id="sec-portal">
+    {{ range $gi, $group := .Groups }}
+    <div class="lab-svc-group{{ if gt $gi 0 }} lab-svc-group-spaced{{ end }}">
+        {{ if $group.Title }}
+        <div class="lab-section-subhead{{ if eq $gi 0 }} lab-subhead-first{{ end }}">
+            <span>{{ $group.Title }}</span>
+        </div>
+        {{ end }}
+
+        {{ if eq $.DisplayMode "compact" }}
+        <div class="lab-svc-compact-grid">
+            {{ range $group.Services }}
+            <a class="lab-svc-compact-item lab-svc-{{ .StatusClass }}" href="{{ .URL | safeURL }}" data-dynamic-host-url="{{ .URL }}" {{ if not .SameTab }}target="_blank"{{ end }} rel="noreferrer" title="{{ .Title }}{{ if .Description }} · {{ .Description }}{{ end }}">
+                <span class="lab-svc-compact-icon">{{ .IconSVG }}</span>
+                <span class="lab-svc-compact-title">{{ .Title }}</span>
+                <span class="lab-svc-port lab-num">{{ if .PathBadge }}{{ .PathBadge }}{{ else }}/{{ end }}</span>
+                <span class="lab-status-dot lab-dot-{{ .StatusClass }}" title="{{ .StatusText }}" aria-label="{{ .StatusText }}"></span>
+            </a>
+            {{ end }}
+        </div>
+        {{ else }}
+        <div class="lab-svc-grid">
+            {{ range $group.Services }}
+            <a class="lab-svc-card lab-svc-{{ .StatusClass }}" href="{{ .URL | safeURL }}" data-dynamic-host-url="{{ .URL }}" {{ if not .SameTab }}target="_blank"{{ end }} rel="noreferrer" title="{{ .Title }}{{ if .Description }} — {{ .Description }}{{ end }}">
+                <div class="lab-svc-top">
+                    <span class="lab-svc-icon-plain">{{ .IconSVG }}</span>
+                    <div class="lab-svc-body">
+                        <div class="lab-svc-head-line">
+                            <span class="lab-svc-title">{{ .Title }}</span>
+                            <span class="lab-status-dot lab-dot-{{ .StatusClass }}" title="{{ .StatusText }}" aria-label="{{ .StatusText }}"></span>
+                        </div>
+                        {{ if .Description }}
+                        <div class="lab-svc-desc">{{ .Description }}</div>
+                        {{ end }}
+                        <div class="lab-svc-meta-line lab-num">
+                            <span class="lab-muted">{{ if .PathBadge }}{{ .PathBadge }}{{ else }}/{{ end }}</span>
+                            {{ if eq $.DisplayMode "detailed" }}
+                            <span class="lab-muted text-truncate">{{ .URL }}</span>
+                            {{ end }}
+                        </div>
+                    </div>
+                </div>
+            </a>
+            {{ end }}
+        </div>
+        {{ end }}
+    </div>
+    {{ end }}
+    <div class="lab-svc-actions-bar">
+        <button type="button" class="lab-svc-edit-btn" data-lab-svc-edit>
+            {{ labIcon "sliders-horizontal" "lab-icon-xs" }}<span>编辑服务</span>
+        </button>
+    </div>
+</div>
+{{ end }}

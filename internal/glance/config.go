@@ -66,6 +66,8 @@ type config struct {
 	} `yaml:"branding"`
 
 	Pages []page `yaml:"pages"`
+
+	servicesFilePath string `yaml:"-"`
 }
 
 type user struct {
@@ -92,6 +94,10 @@ type page struct {
 }
 
 func newConfigFromYAML(contents []byte) (*config, error) {
+	return newConfigFromYAMLWithPath(contents, "")
+}
+
+func newConfigFromYAMLWithPath(contents []byte, configPath string) (*config, error) {
 	contents, err := parseConfigVariables(contents)
 	if err != nil {
 		return nil, err
@@ -105,12 +111,22 @@ func newConfigFromYAML(contents []byte) (*config, error) {
 		return nil, err
 	}
 
+	config.Server.AssetsPath = resolveAssetsDir(config.Server.AssetsPath, configPath)
+	config.servicesFilePath = resolveLabServicesPath(configPath)
+
 	if err = isConfigStateValid(config); err != nil {
 		return nil, err
 	}
 
+	attachStore := func(w widget) {
+		if sw, ok := w.(*labServicesWidget); ok && config.servicesFilePath != "" {
+			sw.storePath = config.servicesFilePath
+		}
+	}
+
 	for p := range config.Pages {
 		for w := range config.Pages[p].HeadWidgets {
+			attachStore(config.Pages[p].HeadWidgets[w])
 			if err := config.Pages[p].HeadWidgets[w].initialize(); err != nil {
 				return nil, formatWidgetInitError(err, config.Pages[p].HeadWidgets[w])
 			}
@@ -118,6 +134,7 @@ func newConfigFromYAML(contents []byte) (*config, error) {
 
 		for c := range config.Pages[p].Columns {
 			for w := range config.Pages[p].Columns[c].Widgets {
+				attachStore(config.Pages[p].Columns[c].Widgets[w])
 				if err := config.Pages[p].Columns[c].Widgets[w].initialize(); err != nil {
 					return nil, formatWidgetInitError(err, config.Pages[p].Columns[c].Widgets[w])
 				}

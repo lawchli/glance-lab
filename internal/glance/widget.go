@@ -81,6 +81,26 @@ func newWidget(widgetType string) (widget, error) {
 		w = &serverStatsWidget{}
 	case "to-do":
 		w = &todoWidget{}
+	case "lab-gpu":
+		w = &labGPUWidget{}
+	case "lab-system", "lab-cpu", "lab-memory", "lab-disks":
+		w = &labSystemWidget{}
+	case "lab-agents":
+		w = &labAgentsWidget{}
+	case "lab-usage":
+		w = &labUsageWidget{}
+	case "lab-tmux":
+		w = &labTmuxWidget{}
+	case "lab-services":
+		w = &labServicesWidget{}
+	case "lab-tensorboard":
+		w = &labTensorboardWidget{}
+	case "lab-training":
+		w = &labTrainingWidget{}
+	case "lab-live":
+		w = &labLiveWidget{}
+	case "lab-metric":
+		w = &labMetricWidget{}
 	default:
 		return nil, fmt.Errorf("unknown widget type: %s", widgetType)
 	}
@@ -148,12 +168,15 @@ const (
 
 type widgetBase struct {
 	ID                  uint64           `yaml:"-"`
+	layoutKey           string           `yaml:"-"`
 	Providers           *widgetProviders `yaml:"-"`
 	Type                string           `yaml:"type"`
 	Title               string           `yaml:"title"`
 	TitleURL            string           `yaml:"title-url"`
 	HideHeader          bool             `yaml:"hide-header"`
 	CSSClass            string           `yaml:"css-class"`
+	Section             string           `yaml:"section"`
+	Span                int              `yaml:"span"`
 	CustomCacheDuration durationField    `yaml:"cache"`
 	ContentAvailable    bool             `yaml:"-"`
 	WIP                 bool             `yaml:"-"`
@@ -208,6 +231,84 @@ func (widget *widgetBase) handleRequest(w http.ResponseWriter, r *http.Request) 
 
 func (w *widgetBase) GetType() string {
 	return w.Type
+}
+
+func (w *widgetBase) LabHeaderIcon() template.HTML {
+	return ""
+}
+
+func (w *widgetBase) LabWidgetKey() string {
+	return ""
+}
+
+func (w *widgetBase) setLayoutKey(k string) {
+	w.layoutKey = k
+}
+
+func (w *widgetBase) LabLayoutKey() string {
+	if w.layoutKey != "" {
+		return w.layoutKey
+	}
+	return fmt.Sprintf("w-%d", w.ID)
+}
+
+// LabSection names the header group a widget belongs to, so that picking
+// 硬件 / 会话 / 门户 / 实验 in the header shows only that group. A widget can set
+// it with `section:` in glance.yml; otherwise it follows the widget type.
+func (w *widgetBase) LabSection() string {
+	if s := labSectionKey(w.Section); s != "" {
+		return s
+	}
+	switch w.Type {
+	case "lab-gpu", "lab-system", "lab-cpu", "lab-memory", "lab-disks", "lab-metric":
+		return "hw"
+	case "lab-agents", "lab-usage", "lab-tmux", "lab-live":
+		return "sessions"
+	case "lab-services":
+		return "portal"
+	case "lab-training", "lab-tensorboard":
+		return "lab"
+	}
+	return ""
+}
+
+func labSectionKey(s string) string {
+	switch s {
+	case "hw", "硬件":
+		return "hw"
+	case "sessions", "会话":
+		return "sessions"
+	case "portal", "门户":
+		return "portal"
+	case "lab", "实验":
+		return "lab"
+	}
+	return ""
+}
+
+// LabSpan returns the preferred grid column span (1 or 2) for this widget.
+// Explicit `span: 1` or `span: 2` in glance.yml overrides the widget-type default.
+func (w *widgetBase) LabSpan() int {
+	if w.Span == 1 || w.Span == 2 {
+		return w.Span
+	}
+	switch w.Type {
+	case "lab-training", "lab-tensorboard":
+		return 2
+	}
+	return 1
+}
+
+func (w *widgetBase) LabSummary() template.HTML {
+	return ""
+}
+
+func (w *widgetBase) LabCustomizeJSON() string {
+	return ""
+}
+
+func (w *widgetBase) LabIsCustomized() bool {
+	return false
 }
 
 func (w *widgetBase) setProviders(providers *widgetProviders) {
@@ -328,7 +429,11 @@ func (w *widgetBase) getNextUpdateTime() time.Time {
 	now := time.Now()
 
 	if w.cacheType == cacheTypeDuration {
-		return now.Add(w.cacheDuration)
+		d := w.cacheDuration
+		if d >= time.Second {
+			d -= 150 * time.Millisecond
+		}
+		return now.Add(d)
 	}
 
 	if w.cacheType == cacheTypeOnTheHour {

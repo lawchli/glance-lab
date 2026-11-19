@@ -1,0 +1,127 @@
+/* ==========================================================================
+   Theme: Monokai Pro (VS Code — monokai.pro Default/Classic Palette)
+   Palette: Bg #2d2a2e, Sidebar #221f22, Deep #1c1a1c, Text #fcfcfa,
+            Yellow #ffd866, Green #a9dc76, Orange #fc9867, Pink #ff6188/#ff7496,
+            Cyan #78dce8
+   ========================================================================== */
+
+@font-face {
+    font-family: 'Fira Code Local';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/fira-code-latin-400.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Fira Code Local';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../fonts/fira-code-latin-500.woff2') format('woff2');
+}
+
+:root[data-lab-theme="monokai-pro"] {
+    --font-mono: 'Fira Code Local', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    /* Warm Charcoal Surfaces */
+    --lab-bg-deep: #1c1a1c;
+    --lab-bg-page: #221f22;
+    --lab-bg-card: #2d2a2e;
+    --lab-bg-raised: #353237;
+    --lab-bg-hover: #403e41;
+    --lab-bg-subtle: rgba(252, 252, 250, 0.05);
+    --lab-hairline: rgba(252, 252, 250, 0.09);
+    --lab-hairline-strong: rgba(252, 252, 250, 0.18);
+
+    /* Three Text Roles (WCAG AA verified) */
+    --lab-text-1: #fcfcfa;
+    --lab-text-2: #c1c0c0;
+    --lab-text-3: #99979a;
+
+    /* Monokai Pro Semantic Palette */
+    --lab-accent: #ffd866;
+    --lab-accent-soft: rgba(255, 216, 102, 0.14);
+    --lab-accent-contrast: #1c1a1c;
+    --lab-ok: #a9dc76;
+    --lab-ok-border: rgba(169, 220, 118, 0.30);
+    --lab-info: #78dce8;
+    --lab-warn: #fc9867;
+    --lab-warn-soft: rgba(252, 152, 103, 0.16);
+    --lab-alert: #ff7496;
+    --lab-alert-soft: rgba(255, 97, 136, 0.18);
+    --lab-alert-border: rgba(255, 97, 136, 0.45);
+    --lab-alert-bg: rgba(255, 97, 136, 0.06);
+
+    /* Telemetry & Charts */
+    --lab-meter-neutral: #8b888c;
+    --lab-tick: #ff6188;
+    --lab-spark-grid: rgba(252, 252, 250, 0.08);
+    --lab-spark-threshold: rgba(255, 97, 136, 0.72);
+    --lab-spark-area: rgba(120, 220, 232, 0.15);
+    --lab-spark-line: #78dce8;
+    --lab-core-track: rgba(252, 252, 250, 0.05);
+    --lab-core-fill: #a9dc76;
+
+    /* Crisp Sublime/Monokai Geometry */
+    --lab-radius-card: 6px;
+    --lab-radius-panel: 4px;
+    --lab-radius-row: 4px;
+    --lab-radius-tag: 3px;
+    --lab-card-border: 1px solid rgba(252, 252, 250, 0.09);
+    --lab-card-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+    --lab-header-bg: #29262a;
+    --lab-header-border: rgba(252, 252, 250, 0.10);
+}
+
+/* Signature: crisp Monokai Yellow top hairline on header bar only */
+:root[data-lab-theme="monokai-pro"] .header.widget-content-frame {
+    border-top: 2px solid var(--lab-accent);
+}
+
+/* Subtle section header marker */
+:root[data-lab-theme="monokai-pro"] .widget-header h2 {
+    color: var(--lab-text-1);
+    letter-spacing: 0.01em;
+}
+
+/* Meter fill: VRAM & RAM normal bars in Monokai Green so Yellow stands out as highlight */
+:root[data-lab-theme="monokai-pro"] .lab-meter-fill.lab-fill-accent {
+    background: var(--lab-ok);
+}
+
+/* Distinct Monokai syntax colors on the 4 GPU sparklines */
+:root[data-lab-theme="monokai-pro"] .lab-gpu-panel .lab-spark-card:nth-child(1):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #78dce8;
+}
+:root[data-lab-theme="monokai-pro"] .lab-gpu-panel .lab-spark-card:nth-child(1):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(120, 220, 232, 0.14);
+}
+:root[data-lab-theme="monokai-pro"] .lab-gpu-panel .lab-spark-card:nth-child(2):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #a9dc76;
+}
+:root[data-lab-theme="monokai-pro"] .lab-gpu-panel .lab-spark-card:nth-child(2):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(169, 220, 118, 0.14);
+}
+:root[data-lab-theme="monokai-pro"] .lab-gpu-panel .lab-spark-card:nth-child(3):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #ffd866;
+}
+:root[data-lab-theme="monokai-pro"] .lab-gpu-panel .lab-spark-card:nth-child(3):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(255, 216, 102, 0.14);
+}
+:root[data-lab-theme="monokai-pro"] .lab-gpu-panel .lab-spark-card:nth-child(4):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #fc9867;
+}
+:root[data-lab-theme="monokai-pro"] .lab-gpu-panel .lab-spark-card:nth-child(4):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(252, 152, 103, 0.14);
+}
+
+/* Warm badge tint for port & P-state tags */
+:root[data-lab-theme="monokai-pro"] .lab-svc-port {
+    color: var(--lab-info);
+    border-color: rgba(120, 220, 232, 0.20);
+}
+
+:root[data-lab-theme="monokai-pro"] .lab-svc-card:hover {
+    border-color: rgba(255, 216, 102, 0.36);
+}

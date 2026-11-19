@@ -1,10 +1,10 @@
-<div class="widget widget-type-{{ .GetType }}{{ if .CSSClass }} {{ .CSSClass }}{{ end }}">
+<div class="widget widget-type-{{ .GetType }}{{ if .CSSClass }} {{ .CSSClass }}{{ end }}" data-lab-widget-id="{{ .GetID }}"{{ if .LabWidgetKey }} data-lab-widget-key="{{ .LabWidgetKey }}"{{ end }}{{ if .LabLayoutKey }} data-lab-layout-key="{{ .LabLayoutKey }}"{{ end }}{{ if .LabSection }} data-lab-section="{{ .LabSection }}"{{ end }} data-lab-span="{{ .LabSpan }}" data-lab-default-span="{{ .LabSpan }}">
     {{- if not .HideHeader }}
     <div class="widget-header">
         {{- if ne "" .TitleURL }}
-        <h2><a href="{{ .TitleURL }}" target="_blank" rel="noreferrer" class="uppercase">{{ .Title }}</a></h2>
+        <h2>{{ .LabHeaderIcon }}<a href="{{ .TitleURL }}" target="_blank" rel="noreferrer">{{ .Title }}</a></h2>
         {{- else }}
-        <h2 class="uppercase">{{ .Title }}</h2>
+        <h2>{{ .LabHeaderIcon }}<span>{{ .Title }}</span></h2>
         {{- end }}
         {{- if .IsWIP }}
         <div data-popover-type="html" data-popover-position="above">
@@ -23,6 +23,22 @@
         {{- else if .Notice }}
         <div class="notice-icon notice-icon-minor" title="{{ .Notice }}"></div>
         {{- end }}
+        <span class="lab-w-summary lab-num" data-lab-part="w-summary">{{ .LabSummary }}</span>
+        <div class="lab-w-controls">
+            <button type="button" class="lab-wctrl-btn lab-wctrl-edit-only lab-wctrl-col-left" data-lab-action="move-col-left" aria-label="将 {{ .Title }} 移至上一栏" title="移至上一栏">{{ labIcon "arrow-left" "lab-icon-xs" }}</button>
+            <button type="button" class="lab-wctrl-btn lab-wctrl-edit-only lab-wctrl-col-right" data-lab-action="move-col-right" aria-label="将 {{ .Title }} 移至下一栏" title="移至下一栏">{{ labIcon "arrow-right" "lab-icon-xs" }}</button>
+            <button type="button" class="lab-wctrl-btn lab-wctrl-edit-only lab-wctrl-up" data-lab-action="move-up" aria-label="上移 {{ .Title }}" title="上移">{{ labIcon "arrow-up" "lab-icon-xs" }}</button>
+            <button type="button" class="lab-wctrl-btn lab-wctrl-edit-only lab-wctrl-down" data-lab-action="move-down" aria-label="下移 {{ .Title }}" title="下移">{{ labIcon "arrow-down" "lab-icon-xs" }}</button>
+            <button type="button" class="lab-wctrl-btn lab-wctrl-edit-only lab-wctrl-span lab-num" data-lab-action="toggle-span" aria-label="切换 {{ .Title }} 宽度（1 栏或 2 栏）" title="切换占 1 栏 / 2 栏">{{ .LabSpan }}×</button>
+            <button type="button" class="lab-wctrl-btn lab-wctrl-edit-only lab-wctrl-hide" data-lab-action="hide" aria-label="隐藏 {{ .Title }}" title="隐藏此组件">{{ labIcon "eye-off" "lab-icon-xs" }}</button>
+            {{- if .LabCustomizeJSON }}
+            <button type="button" class="lab-wcfg-btn{{ if .LabIsCustomized }} is-customized{{ end }}" data-lab-wcfg="{{ .LabCustomizeJSON }}" aria-label="自定义 {{ .Title }} 显示方式" aria-haspopup="dialog" aria-expanded="false" title="自定义显示方式">
+                {{ labIcon "sliders-horizontal" "lab-icon-sm" }}
+            </button>
+            {{- end }}
+            <button type="button" class="lab-wctrl-btn lab-wctrl-collapse" data-lab-action="collapse" aria-expanded="true" aria-label="折叠或展开 {{ .Title }}" title="折叠 / 展开">{{ labIcon "chevron-down" "lab-icon-sm" }}</button>
+            <button type="button" class="lab-wctrl-btn lab-wctrl-menu" data-lab-action="menu" aria-haspopup="menu" aria-expanded="false" aria-label="调整 {{ .Title }} 位置或隐藏（支持方向键）" title="移动 / 隐藏（方向键可调整位置）">{{ labIcon "ellipsis-vertical" "lab-icon-sm" }}</button>
+        </div>
     </div>
     {{- end }}
     <div class="widget-content{{ if .ContentAvailable }} {{ block "widget-content-classes" . }}{{ end }}{{ end }}">

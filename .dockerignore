@@ -1,11 +1,10 @@
-# https://docs.docker.com/build/building/context/#dockerignore-files
-# Ignore all files by default
+# Only send what the build needs
 *
-
-# Only add necessary files to the Docker build context (Dockerfiles are always included implicitly)
-!/build/
-!/internal/
-!/pkg/
 !/go.mod
 !/go.sum
-!main.go
+!/main.go
+!/internal/
+!/pkg/
+!/collector/
+!/extras/
+/collector/samples/

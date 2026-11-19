@@ -1,0 +1,12 @@
+[Unit]
+Description=glance-lab usage snapshot (CodexBar / Antigravity quotas)
+Documentation=https://github.com/lawchli/glance-lab/blob/main/docs/glance-lab/DEPLOY.md
+
+[Service]
+Type=oneshot
+EnvironmentFile=-%h/.config/glance-lab/glance-lab.env
+# codexbar and agy are usually in ~/.local/bin, which user units do not have on PATH by default.
+Environment=PATH=%h/.local/bin:%h/.local/share/glance-lab/codexbar:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 -I %h/.local/share/glance-lab/scripts/usage_snapshot.py %h/.local/state/glance-lab/usage.json
+TimeoutStartSec=300
+Nice=10

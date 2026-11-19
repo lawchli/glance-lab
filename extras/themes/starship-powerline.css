@@ -1,0 +1,242 @@
+/* ==========================================================================
+   Theme: Starship Powerline (starship.rs/presets — Tokyo Night / Pastel Powerline)
+   Palette: Starship Tokyo Night segments (#769ff0, #394260, #212736, #1d2230),
+            Terminal Base #14161c, Card #1b1e26, Raised #242834,
+            Mint #56d39a, Amber #f0b443, Coral #f45d6d, Cyan #73daca
+   Signature: Pure-CSS interlocking Powerline chevron segments in header,
+              widget section headers, and GPU status strip
+   ========================================================================== */
+
+@font-face {
+    font-family: 'Fira Code Local';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/fira-code-latin-400.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Fira Code Local';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../fonts/fira-code-latin-500.woff2') format('woff2');
+}
+
+:root[data-lab-theme="starship-powerline"] {
+    --font-mono: 'Fira Code Local', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --lab-font-display: 'Fira Code Local', var(--font-sans);
+
+    /* Calm Terminal Surfaces */
+    --lab-bg-deep: #101218;
+    --lab-bg-page: #14161c;
+    --lab-bg-card: #1b1e26;
+    --lab-bg-raised: #242834;
+    --lab-bg-hover: #2d3242;
+    --lab-bg-subtle: rgba(237, 241, 250, 0.05);
+    --lab-hairline: rgba(163, 174, 210, 0.12);
+    --lab-hairline-strong: rgba(118, 159, 240, 0.32);
+
+    /* Crisp Terminal Text Roles (all >= 5.4:1) */
+    --lab-text-1: #edf1fa;
+    --lab-text-2: #b4bdd2;
+    --lab-text-3: #8893ad;
+
+    /* Starship Accent & Semantic Colors */
+    --lab-accent: #769ff0;
+    --lab-accent-soft: rgba(118, 159, 240, 0.16);
+    --lab-accent-contrast: #101218;
+    --lab-ok: #56d39a;
+    --lab-ok-border: rgba(86, 211, 154, 0.32);
+    --lab-info: #73daca;
+    --lab-warn: #f0b443;
+    --lab-warn-soft: rgba(240, 180, 67, 0.17);
+    --lab-alert: #f45d6d;
+    --lab-alert-soft: rgba(244, 93, 109, 0.18);
+    --lab-alert-border: rgba(244, 93, 109, 0.48);
+    --lab-alert-bg: rgba(244, 93, 109, 0.06);
+
+    /* Telemetry & Charts */
+    --lab-meter-neutral: #6b7694;
+    --lab-tick: #f45d6d;
+    --lab-spark-grid: rgba(163, 174, 210, 0.10);
+    --lab-spark-threshold: rgba(244, 93, 109, 0.76);
+    --lab-spark-area: rgba(118, 159, 240, 0.17);
+    --lab-spark-line: #769ff0;
+    --lab-core-track: rgba(163, 174, 210, 0.06);
+    --lab-core-fill: #73daca;
+
+    /* Taut Terminal Geometry */
+    --lab-radius-card: 6px;
+    --lab-radius-panel: 5px;
+    --lab-radius-row: 4px;
+    --lab-radius-tag: 3px;
+    --lab-card-border: 1px solid rgba(163, 174, 210, 0.13);
+    --lab-card-shadow: inset 0 1px 0 rgba(237, 241, 250, 0.04);
+    --lab-header-bg: #181b23;
+    --lab-header-border: rgba(118, 159, 240, 0.22);
+}
+
+/* ==========================================================================
+   Signature 1: Starship Interlocking Powerline Chevron Header Segments
+   ========================================================================== */
+
+:root[data-lab-theme="starship-powerline"] .desktop-navigation {
+    gap: 0;
+}
+
+:root[data-lab-theme="starship-powerline"] .desktop-navigation .nav-item-text {
+    margin-top: 0;
+}
+
+:root[data-lab-theme="starship-powerline"] .nav-item.nav-item-current {
+    height: 28px;
+    padding: 0 18px 0 12px;
+    border-bottom: none;
+    border-radius: 14px 0 0 14px;
+    background: #769ff0;
+    color: #101218;
+    font-weight: 600;
+    font-size: 1.3rem;
+    clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 0 100%);
+}
+
+:root[data-lab-theme="starship-powerline"] .lab-header-jumps {
+    margin-left: -6px;
+    gap: 0;
+}
+
+:root[data-lab-theme="starship-powerline"] .lab-jump-link {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 16px 0 18px;
+    margin-left: -6px;
+    border-radius: 0;
+    font-size: 1.2rem;
+    color: #e2e8f8;
+    clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 0 100%, 9px 50%);
+}
+
+:root[data-lab-theme="starship-powerline"] .lab-jump-link:nth-child(1) {
+    background: #394260;
+    margin-left: 0;
+}
+:root[data-lab-theme="starship-powerline"] .lab-jump-link:nth-child(2) {
+    background: #2f3752;
+}
+:root[data-lab-theme="starship-powerline"] .lab-jump-link:nth-child(3) {
+    background: #272e45;
+}
+:root[data-lab-theme="starship-powerline"] .lab-jump-link:nth-child(4) {
+    background: #212736;
+}
+
+:root[data-lab-theme="starship-powerline"] .lab-jump-link:hover {
+    background: #48547a;
+    color: #ffffff;
+}
+
+/* Right-side Powerline RPROMPT status segment (left-pointing chevron) */
+:root[data-lab-theme="starship-powerline"] .lab-live-indicator {
+    height: 28px;
+    padding: 0 12px 0 16px;
+    border: none;
+    border-radius: 0 4px 4px 0;
+    background: #273049;
+    color: #dce5fa;
+    clip-path: polygon(9px 0, 100% 0, 100% 100%, 9px 100%, 0 50%);
+}
+
+:root[data-lab-theme="starship-powerline"] .lab-theme-btn {
+    border-color: rgba(118, 159, 240, 0.28);
+    background: #212736;
+}
+
+/* ==========================================================================
+   Signature 2: Powerline Chevron Widget Section Headers & GPU Status Pill
+   ========================================================================== */
+
+:root[data-lab-theme="starship-powerline"] .widget-header {
+    padding: 0;
+    margin-bottom: 8px;
+}
+
+:root[data-lab-theme="starship-powerline"] .widget-header h2 {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 18px 3px 10px;
+    background: #252c40;
+    border-left: 3px solid #769ff0;
+    color: #edf1fa;
+    font-size: 1.3rem;
+    clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 0 100%);
+}
+
+:root[data-lab-theme="starship-powerline"] .lab-gpu-overview {
+    padding: 4px 10px 4px 4px;
+    background: #141720;
+    border-color: rgba(118, 159, 240, 0.20);
+}
+
+:root[data-lab-theme="starship-powerline"] .lab-gpu-overview-left {
+    padding: 3px 16px 3px 10px;
+    background: #273049;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%);
+}
+
+/* Starship 4-segment telemetry sparklines */
+:root[data-lab-theme="starship-powerline"] .lab-gpu-panel .lab-spark-card:nth-child(1):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #769ff0;
+}
+:root[data-lab-theme="starship-powerline"] .lab-gpu-panel .lab-spark-card:nth-child(2):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #73daca;
+}
+:root[data-lab-theme="starship-powerline"] .lab-gpu-panel .lab-spark-card:nth-child(2):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(115, 218, 202, 0.16);
+}
+:root[data-lab-theme="starship-powerline"] .lab-gpu-panel .lab-spark-card:nth-child(3):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #56d39a;
+}
+:root[data-lab-theme="starship-powerline"] .lab-gpu-panel .lab-spark-card:nth-child(3):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(86, 211, 154, 0.15);
+}
+:root[data-lab-theme="starship-powerline"] .lab-gpu-panel .lab-spark-card:nth-child(4):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #f0b443;
+}
+:root[data-lab-theme="starship-powerline"] .lab-gpu-panel .lab-spark-card:nth-child(4):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(240, 180, 67, 0.15);
+}
+
+/* Compact Mobile Powerline Fit (390px single-line guarantee) */
+@media (max-width: 640px) {
+    :root[data-lab-theme="starship-powerline"] .nav-item.nav-item-current {
+        height: 24px;
+        padding: 0 11px 0 8px;
+        font-size: 1.2rem;
+        clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 0 100%);
+    }
+
+    :root[data-lab-theme="starship-powerline"] .lab-header-jumps {
+        margin-left: -4px;
+    }
+
+    :root[data-lab-theme="starship-powerline"] .lab-jump-link {
+        height: 24px;
+        padding: 0 10px 0 11px;
+        margin-left: -4px;
+        font-size: 1.1rem;
+        clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 0 100%, 6px 50%);
+    }
+
+    :root[data-lab-theme="starship-powerline"] .lab-live-indicator {
+        height: 24px;
+        padding: 0 8px 0 11px;
+        clip-path: polygon(6px 0, 100% 0, 100% 100%, 6px 100%, 0 50%);
+    }
+
+    :root[data-lab-theme="starship-powerline"] .widget-header h2 {
+        padding: 2px 14px 2px 8px;
+        font-size: 1.25rem;
+    }
+}

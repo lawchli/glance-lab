@@ -1,0 +1,128 @@
+/* ==========================================================================
+   Theme: Solarized Light (Ethan Schoonover — altercation/solarized)
+   Palette: base3 #fdf6e3, base2 #eee8d5, base02 #073642, base01 #586e75,
+            blue #268bd2 (#1c6ea4 AA text), cyan #2aa198, green #859900
+            (#4f6d00 AA text), yellow #b58900 (#8f5b00 AA text),
+            red #dc322f (#c42b29 AA text)
+   ========================================================================== */
+
+@font-face {
+    font-family: 'IBM Plex Mono Local';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/ibm-plex-mono-latin-400.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'IBM Plex Mono Local';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../fonts/ibm-plex-mono-latin-500.woff2') format('woff2');
+}
+
+:root[data-lab-theme="solarized-light"] {
+    --font-mono: 'IBM Plex Mono Local', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    /* Solarized Warm Parchment Surfaces */
+    --lab-bg-deep: #e6dfc9;
+    --lab-bg-page: #eee8d5;
+    --lab-bg-card: #fdf6e3;
+    --lab-bg-raised: #f4eedc;
+    --lab-bg-hover: #ebe4cf;
+    --lab-bg-subtle: rgba(7, 54, 66, 0.05);
+    --lab-hairline: rgba(7, 54, 66, 0.13);
+    --lab-hairline-strong: rgba(7, 54, 66, 0.26);
+
+    /* Solarized Slate-Teal Ink Roles (all >= 4.99:1 on base3) */
+    --lab-text-1: #073642;
+    --lab-text-2: #3f535a;
+    --lab-text-3: #586e75;
+
+    /* Solarized Accents (text roles tuned to WCAG AA >= 4.86:1) */
+    --lab-accent: #1c6ea4;
+    --lab-accent-soft: rgba(38, 139, 210, 0.13);
+    --lab-accent-contrast: #fdf6e3;
+    --lab-ok: #4f6d00;
+    --lab-ok-border: rgba(133, 153, 0, 0.36);
+    --lab-info: #2aa198;
+    --lab-warn: #8f5b00;
+    --lab-warn-soft: rgba(181, 137, 0, 0.15);
+    --lab-alert: #c42b29;
+    --lab-alert-soft: rgba(220, 50, 47, 0.13);
+    --lab-alert-border: rgba(220, 50, 47, 0.44);
+    --lab-alert-bg: rgba(220, 50, 47, 0.05);
+
+    /* Scientific Low-Glare Telemetry */
+    --lab-meter-neutral: #657b83;
+    --lab-tick: #dc322f;
+    --lab-spark-grid: rgba(7, 54, 66, 0.11);
+    --lab-spark-threshold: rgba(220, 50, 47, 0.74);
+    --lab-spark-area: rgba(42, 161, 152, 0.15);
+    --lab-spark-line: #2aa198;
+    --lab-spark-stroke-width: 1.6;
+    --lab-core-track: rgba(7, 54, 66, 0.08);
+    --lab-core-fill: #2aa198;
+
+    /* Clean Technical Geometry */
+    --lab-radius-card: 6px;
+    --lab-radius-panel: 5px;
+    --lab-radius-row: 4px;
+    --lab-radius-tag: 3px;
+    --lab-card-border: 1px solid rgba(7, 54, 66, 0.16);
+    --lab-card-shadow: 0 1px 0 rgba(7, 54, 66, 0.05);
+    --lab-item-shadow: none;
+    --lab-header-bg: #fdf6e3;
+    --lab-header-border: rgba(7, 54, 66, 0.18);
+    --lab-header-shadow: 0 1px 0 rgba(7, 54, 66, 0.05);
+    --lab-menu-shadow: 0 10px 24px rgba(7, 54, 66, 0.16);
+}
+
+/* Signature: Solarized Cyan/Blue/Olive/Yellow fills on bars & curves (richer chroma on meters) */
+:root[data-lab-theme="solarized-light"] .lab-meter-fill.lab-fill-accent {
+    background: #2aa198;
+}
+:root[data-lab-theme="solarized-light"] .lab-meter-fill.lab-fill-warn {
+    background: #b58900;
+}
+:root[data-lab-theme="solarized-light"] .lab-meter-fill.lab-fill-alert {
+    background: #dc322f;
+}
+
+:root[data-lab-theme="solarized-light"] .lab-gpu-overview,
+:root[data-lab-theme="solarized-light"] .lab-exp-topbar {
+    border-left: 3px solid #2aa198;
+    padding-left: 8px;
+}
+
+/* Classic Solarized 4-hue GPU sparklines */
+:root[data-lab-theme="solarized-light"] .lab-gpu-panel .lab-spark-card:nth-child(1):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #268bd2;
+}
+:root[data-lab-theme="solarized-light"] .lab-gpu-panel .lab-spark-card:nth-child(1):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(38, 139, 210, 0.13);
+}
+:root[data-lab-theme="solarized-light"] .lab-gpu-panel .lab-spark-card:nth-child(2):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #2aa198;
+}
+:root[data-lab-theme="solarized-light"] .lab-gpu-panel .lab-spark-card:nth-child(2):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(42, 161, 152, 0.14);
+}
+:root[data-lab-theme="solarized-light"] .lab-gpu-panel .lab-spark-card:nth-child(3):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #859900;
+}
+:root[data-lab-theme="solarized-light"] .lab-gpu-panel .lab-spark-card:nth-child(3):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(133, 153, 0, 0.13);
+}
+:root[data-lab-theme="solarized-light"] .lab-gpu-panel .lab-spark-card:nth-child(4):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #cb4b16;
+}
+:root[data-lab-theme="solarized-light"] .lab-gpu-panel .lab-spark-card:nth-child(4):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(203, 75, 22, 0.13);
+}
+
+:root[data-lab-theme="solarized-light"] .lab-svc-port {
+    color: #1c6ea4;
+    border-color: rgba(38, 139, 210, 0.25);
+}

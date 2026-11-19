@@ -1,0 +1,101 @@
+{{ template "widget-base.html" . }}
+
+{{ define "widget-content" }}
+{{ if not .Available }}
+<div class="lab-empty-state lab-empty-alert">系统采集器数据暂不可用</div>
+{{ else }}
+<div class="lab-sys-panel lab-mode-{{ .DisplayMode }}" id="sec-{{ .Section }}">
+    {{ if .UseCustomFlow }}
+    <!-- Server-Side Customized System Metrics Layout -->
+    <div class="lab-metric-flow">
+        {{ range .MetricItems }}
+        {{ template "lab-metric-item" . }}
+        {{ else }}
+        <p class="lab-muted lab-metric-full">暂无所选指标</p>
+        {{ end }}
+    </div>
+    {{ if .ShowCPUInfo }}<div class="lab-footnote lab-footnote-flex">
+        <span class="lab-label-with-icon">{{ labIcon "thermometer" "lab-icon-xs" }}<span>{{ .TempSummary }}</span></span>
+        <span class="lab-num lab-label-with-icon">{{ labIcon "clock" "lab-icon-xs" }}<span data-lab-part="sys-uptime">{{ .UptimeText }}</span></span>
+    </div>{{ end }}
+    {{ else }}
+    <!-- Unslop Streamlined System Layout: Headline Strip + Key Capacity Bars; Cores/Curves in Details -->
+    <div class="lab-stat-strip lab-stat-strip-3 lab-stat-quiet">
+        <div class="lab-stat-cell">
+            <div class="lab-stat-label">内存 ({{ printf "%.0f" .MemTotalGB }}G)</div>
+            <div class="lab-stat-value lab-num" data-lab-part="sys-s-mem"><span class="{{ if .MemAlert }}lab-text-alert{{ else if .MemLockWarn }}lab-text-warn{{ end }}">{{ printf "%.1f" .MemUsedGB }}</span><span class="lab-stat-unit">G ({{ printf "%.0f" .MemUsedPct }}%)</span></div>
+        </div>
+        <div class="lab-stat-cell">
+            <div class="lab-stat-label">CPU</div>
+            <div class="lab-stat-value lab-num" data-lab-part="sys-s-cpu">{{ printf "%.1f" .CPUUsage }}<span class="lab-stat-unit">%</span></div>
+        </div>
+        <div class="lab-stat-cell">
+            <div class="lab-stat-label">负载 (1m/5m)</div>
+            <div class="lab-stat-value lab-num" data-lab-part="sys-s-load">{{ printf "%.2f" .Load1 }}<span class="lab-stat-unit"> / {{ printf "%.2f" .Load5 }}</span></div>
+        </div>
+    </div>
+
+    <div class="lab-meters lab-meters-btop">
+        <div class="lab-meter-row">
+            <span class="lab-meter-label">内存</span>
+            <div class="lab-meter-track lab-btop-track" data-lab-part="sys-mt-mem"><div class="lab-btop-bg"></div><div class="lab-btop-fill{{ if .MemAlert }} is-alert{{ else if .MemLockWarn }} is-warn{{ end }}" style="--pct: {{ printf "%.1f" .MemUsedPct }}%"></div><div class="lab-meter-tick" style="left: {{ printf "%.0f" .MemWarnPct }}%" title="{{ printf "%.0f" .MemWarnPct }}% 警戒线"></div></div>
+            <span class="lab-meter-val lab-num" data-lab-part="sys-mv-mem"><span class="{{ if .MemAlert }}lab-text-alert{{ end }}">可用 {{ printf "%.1f" .MemAvailGB }}G</span></span>
+        </div>
+
+        {{ range $di, $d := .Disks }}
+        {{ if or $d.IsCDrive $d.Alert }}
+        <div class="lab-meter-row">
+            <span class="lab-meter-label">{{ if $d.IsCDrive }}C 盘{{ else }}{{ $d.Label }}{{ end }}</span>
+            <div class="lab-meter-track lab-btop-track" title="{{ $d.Label }} · {{ $d.Filesystem }}" data-lab-part="sys-mt-disk-{{ $di }}"><div class="lab-btop-bg"></div><div class="lab-btop-fill{{ if $d.Alert }} is-alert{{ end }}" style="--pct: {{ printf "%.1f" $d.UsedPct }}%"></div>{{ if $d.HasTick }}<div class="lab-meter-tick" style="left: {{ printf "%.1f" $d.WarnTickPct }}%" title="剩余 {{ printf "%.0f" $d.WarnFreeGB }} GB 警戒线"></div>{{ end }}</div>
+            <span class="lab-meter-val lab-num" data-lab-part="sys-mv-disk-{{ $di }}"><span class="{{ if $d.Alert }}lab-text-alert{{ end }}">剩 {{ printf "%.0f" $d.FreeGB }} / {{ printf "%.0f" $d.TotalGB }}G ({{ printf "%.0f" $d.UsedPct }}%){{ if $d.Alert }} <strong class="lab-inline-alert">告警</strong>{{ end }}</span></span>
+        </div>
+        {{ end }}
+        {{ end }}
+    </div>
+
+    <details class="lab-more" data-lab-detail="sys-more">
+        <summary class="lab-more-summary">每核、磁盘与曲线（{{ .CoreCount }} 核）</summary>
+        <div class="lab-more-body">
+            {{ range $di, $d := .Disks }}
+            {{ if and (not $d.IsCDrive) (not $d.Alert) }}
+            <div class="lab-meters lab-meters-btop">
+                <div class="lab-meter-row">
+                    <span class="lab-meter-label">{{ $d.Label }}</span>
+                    <div class="lab-meter-track lab-btop-track" title="{{ $d.Label }} · {{ $d.Filesystem }}" data-lab-part="sys-mt-disk-{{ $di }}"><div class="lab-btop-bg"></div><div class="lab-btop-fill{{ if $d.Alert }} is-alert{{ end }}" style="--pct: {{ printf "%.1f" $d.UsedPct }}%"></div></div>
+                    <span class="lab-meter-val lab-num" data-lab-part="sys-mv-disk-{{ $di }}">剩 {{ printf "%.0f" $d.FreeGB }} / {{ printf "%.0f" $d.TotalGB }}G ({{ printf "%.0f" $d.UsedPct }}%)</span>
+                </div>
+            </div>
+            {{ end }}
+            {{ end }}
+
+            <div class="lab-section-subhead lab-subhead-first">
+                <span>每核占用</span>
+                <span class="lab-muted lab-num" data-lab-part="sys-cores-meta">最高 #{{ .MaxCoreIndex }} {{ printf "%.1f" .MaxCoreUsage }}% · 15m 负载 {{ printf "%.2f" .Load15 }}</span>
+            </div>
+            <div class="lab-cores-strip" style="--lab-core-count: {{ if .CoreCount }}{{ .CoreCount }}{{ else }}1{{ end }}" data-lab-part="sys-cores-strip">{{- range .Cores }}<div class="lab-core-col" title="cpu{{ .Index }}: {{ printf "%.1f" .Usage }}%"><div class="lab-core-bar-track"><div class="lab-core-bar-fill{{ if .Busy }} lab-fill-warn{{ end }}" style="height: {{ printf "%.1f" .Pct }}%"></div></div></div>{{- end }}</div>
+            <div class="lab-cores-axis lab-num">
+                <span>#0</span>
+                <span>#5</span>
+                <span>#10</span>
+                <span>#15</span>
+                <span>#{{ sub .CoreCount 1 }}</span>
+            </div>
+
+            <div class="lab-section-subhead">
+                <span data-lab-part="sys-span">CPU 与内存曲线（{{ .HistorySpan }}）</span>
+                <span class="lab-muted lab-num" data-lab-part="sys-uptime">运行 {{ .UptimeText }}</span>
+            </div>
+            <div class="lab-spark-grid" data-lab-part="sys-sparks">
+                {{ template "lab-spark-card" .SparkCPU }}
+                {{ template "lab-spark-card" .SparkMem }}
+            </div>
+
+            <div class="lab-footnote">
+                <span>{{ .TempSummary }} · 无 Swap</span>
+            </div>
+        </div>
+    </details>
+    {{ end }}
+</div>
+{{ end }}
+{{ end }}

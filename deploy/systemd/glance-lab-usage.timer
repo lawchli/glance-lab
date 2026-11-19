@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh the glance-lab usage snapshot every 5 minutes
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=5min
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

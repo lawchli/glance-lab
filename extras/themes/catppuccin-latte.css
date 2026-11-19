@@ -1,0 +1,116 @@
+/* ==========================================================================
+   Theme: Catppuccin Latte (catppuccin/catppuccin official Latte palette)
+   Palette: Crust #dce0e8, Mantle #e6e9ef, Base #eff1f5, Text #4c4f69,
+            Blue #1e66f5, Teal #179299, Green #40a02b (#2a7b1c AA text),
+            Yellow #df8e1d (#9e5c06 AA text), Red #d20f39 (#c71338 AA text)
+   ========================================================================== */
+
+:root[data-lab-theme="catppuccin-latte"] {
+    /* Cool Airy Latte Surfaces */
+    --lab-bg-deep: #dce0e8;
+    --lab-bg-page: #e6e9ef;
+    --lab-bg-card: #f8f9fc;
+    --lab-bg-raised: #eff1f5;
+    --lab-bg-hover: #e2e6ee;
+    --lab-bg-subtle: rgba(76, 79, 105, 0.05);
+    --lab-hairline: rgba(76, 79, 105, 0.12);
+    --lab-hairline-strong: rgba(30, 102, 245, 0.28);
+
+    /* Crisp Indigo-Slate Ink Roles (all >= 4.73:1 WCAG AA+) */
+    --lab-text-1: #36384d;
+    --lab-text-2: #4c4f69;
+    --lab-text-3: #5c5f77;
+
+    /* Catppuccin Latte Semantic Palette */
+    --lab-accent: #1e66f5;
+    --lab-accent-soft: rgba(30, 102, 245, 0.12);
+    --lab-accent-contrast: #ffffff;
+    --lab-ok: #2a7b1c;
+    --lab-ok-border: rgba(64, 160, 43, 0.34);
+    --lab-info: #179299;
+    --lab-warn: #9e5c06;
+    --lab-warn-soft: rgba(223, 142, 29, 0.15);
+    --lab-alert: #c71338;
+    --lab-alert-soft: rgba(210, 15, 57, 0.12);
+    --lab-alert-border: rgba(210, 15, 57, 0.42);
+    --lab-alert-bg: rgba(210, 15, 57, 0.05);
+
+    /* Airy Daylight Telemetry */
+    --lab-meter-neutral: #7c7f93;
+    --lab-tick: #d20f39;
+    --lab-spark-grid: rgba(76, 79, 105, 0.11);
+    --lab-spark-threshold: rgba(210, 15, 57, 0.72);
+    --lab-spark-area: rgba(23, 146, 153, 0.14);
+    --lab-spark-line: #179299;
+    --lab-spark-stroke-width: 1.6;
+    --lab-core-track: rgba(76, 79, 105, 0.08);
+    --lab-core-fill: #1e66f5;
+
+    /* Soft Rounded Twin Geometry (pairs with Catppuccin Mocha) */
+    --lab-radius-card: 16px;
+    --lab-radius-panel: 10px;
+    --lab-radius-row: 8px;
+    --lab-radius-tag: 6px;
+    --lab-card-border: 1px solid rgba(76, 79, 105, 0.10);
+    --lab-card-shadow: 0 2px 8px rgba(76, 79, 105, 0.06);
+    --lab-item-shadow: none;
+    --lab-header-bg: #f8f9fc;
+    --lab-header-border: rgba(76, 79, 105, 0.11);
+    --lab-header-shadow: 0 2px 8px rgba(76, 79, 105, 0.05);
+    --lab-menu-shadow: 0 12px 28px rgba(76, 79, 105, 0.16);
+}
+
+/* Signature: soft capsule meter tracks & Teal dot widget markers */
+:root[data-lab-theme="catppuccin-latte"] .lab-meter-track,
+:root[data-lab-theme="catppuccin-latte"] .lab-meter-fill {
+    border-radius: 999px;
+}
+
+:root[data-lab-theme="catppuccin-latte"] .lab-meter-fill.lab-fill-warn {
+    background: #df8e1d;
+}
+
+:root[data-lab-theme="catppuccin-latte"] .widget-header h2 {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+:root[data-lab-theme="catppuccin-latte"] .widget-header h2::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--lab-info);
+    flex-shrink: 0;
+}
+
+/* Latte 4-hue GPU sparklines */
+:root[data-lab-theme="catppuccin-latte"] .lab-gpu-panel .lab-spark-card:nth-child(1):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #1e66f5;
+}
+:root[data-lab-theme="catppuccin-latte"] .lab-gpu-panel .lab-spark-card:nth-child(1):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(30, 102, 245, 0.13);
+}
+:root[data-lab-theme="catppuccin-latte"] .lab-gpu-panel .lab-spark-card:nth-child(2):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #179299;
+}
+:root[data-lab-theme="catppuccin-latte"] .lab-gpu-panel .lab-spark-card:nth-child(2):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(23, 146, 153, 0.13);
+}
+:root[data-lab-theme="catppuccin-latte"] .lab-gpu-panel .lab-spark-card:nth-child(3):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #40a02b;
+}
+:root[data-lab-theme="catppuccin-latte"] .lab-gpu-panel .lab-spark-card:nth-child(3):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(64, 160, 43, 0.13);
+}
+:root[data-lab-theme="catppuccin-latte"] .lab-gpu-panel .lab-spark-card:nth-child(4):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #fe640b;
+}
+:root[data-lab-theme="catppuccin-latte"] .lab-gpu-panel .lab-spark-card:nth-child(4):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(254, 100, 11, 0.13);
+}
+
+:root[data-lab-theme="catppuccin-latte"] .lab-svc-card:hover {
+    border-color: rgba(30, 102, 245, 0.34);
+}

@@ -1,0 +1,267 @@
+/* ==========================================================================
+   Theme: p10k Rainbow (Powerlevel10k — romkatv/powerlevel10k Rainbow/Classic)
+   Palette: Deep Terminal Ink #0d1117, Panel #161b22, Raised #1e2530,
+            p10k Blue #58a6ff, Git Green #3fb950, Modified Yellow #e3a622,
+            Error Red #f85149, Duration Cyan #39c5cf
+   Signature: p10k slanted Rainbow prompt segments in header, multiline
+              "╭─ title ········" dotted leader lines on widget headers,
+              and crisp 2px terminal framing
+   ========================================================================== */
+
+@font-face {
+    font-family: 'Fira Code Local';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/fira-code-latin-400.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Fira Code Local';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../fonts/fira-code-latin-500.woff2') format('woff2');
+}
+
+:root[data-lab-theme="p10k-rainbow"] {
+    --font-mono: 'Fira Code Local', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --lab-font-display: 'Fira Code Local', var(--font-sans);
+
+    /* Deep Terminal Canvas */
+    --lab-bg-deep: #090c10;
+    --lab-bg-page: #0d1117;
+    --lab-bg-card: #161b22;
+    --lab-bg-raised: #1e2530;
+    --lab-bg-hover: #27303f;
+    --lab-bg-subtle: rgba(240, 244, 248, 0.05);
+    --lab-hairline: rgba(177, 186, 196, 0.13);
+    --lab-hairline-strong: rgba(88, 166, 255, 0.32);
+
+    /* High-Contrast Terminal Text Roles (all >= 5.4:1) */
+    --lab-text-1: #f0f4f8;
+    --lab-text-2: #b8c1cc;
+    --lab-text-3: #86919e;
+
+    /* Powerlevel10k Classic/Rainbow ANSI Semantics */
+    --lab-accent: #58a6ff;
+    --lab-accent-soft: rgba(88, 166, 255, 0.16);
+    --lab-accent-contrast: #090c10;
+    --lab-ok: #3fb950;
+    --lab-ok-border: rgba(63, 185, 80, 0.34);
+    --lab-info: #39c5cf;
+    --lab-warn: #e3a622;
+    --lab-warn-soft: rgba(227, 166, 34, 0.17);
+    --lab-alert: #f85149;
+    --lab-alert-soft: rgba(248, 81, 73, 0.18);
+    --lab-alert-border: rgba(248, 81, 73, 0.48);
+    --lab-alert-bg: rgba(248, 81, 73, 0.06);
+
+    /* Crisp Terminal Telemetry */
+    --lab-meter-neutral: #768390;
+    --lab-tick: #f85149;
+    --lab-spark-grid: rgba(177, 186, 196, 0.10);
+    --lab-spark-threshold: rgba(248, 81, 73, 0.78);
+    --lab-spark-area: rgba(63, 185, 80, 0.15);
+    --lab-spark-line: #3fb950;
+    --lab-core-track: rgba(177, 186, 196, 0.06);
+    --lab-core-fill: #3fb950;
+
+    /* Sharp Terminal Frame Geometry */
+    --lab-radius-card: 3px;
+    --lab-radius-panel: 2px;
+    --lab-radius-row: 2px;
+    --lab-radius-tag: 2px;
+    --lab-card-border: 1px solid #2b333e;
+    --lab-card-shadow: none;
+    --lab-header-bg: #12171e;
+    --lab-header-border: #2b333e;
+}
+
+/* ==========================================================================
+   Signature 1: p10k Rainbow Slanted Segments in Header (Angled Separators)
+   ========================================================================== */
+
+:root[data-lab-theme="p10k-rainbow"] .desktop-navigation {
+    gap: 0;
+}
+
+:root[data-lab-theme="p10k-rainbow"] .desktop-navigation .nav-item-text {
+    margin-top: 0;
+}
+
+:root[data-lab-theme="p10k-rainbow"] .nav-item.nav-item-current {
+    height: 28px;
+    padding: 0 16px 0 10px;
+    border-bottom: none;
+    border-radius: 2px 0 0 2px;
+    background: #58a6ff;
+    color: #090c10;
+    font-weight: 600;
+    font-size: 1.3rem;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 100%, 0 100%);
+}
+
+:root[data-lab-theme="p10k-rainbow"] .lab-header-jumps {
+    margin-left: -4px;
+    gap: 0;
+}
+
+:root[data-lab-theme="p10k-rainbow"] .lab-jump-link {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 15px 0 15px;
+    margin-left: -5px;
+    border-radius: 0;
+    font-size: 1.2rem;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 100%, 8px 100%);
+}
+
+/* Authentic p10k Rainbow semantic blocks (all >= 8.5:1 WCAG AAA contrast) */
+:root[data-lab-theme="p10k-rainbow"] .lab-jump-link:nth-child(1) {
+    background: #1c4a59;
+    color: #d8f6fa;
+    margin-left: 0;
+}
+:root[data-lab-theme="p10k-rainbow"] .lab-jump-link:nth-child(2) {
+    background: #1a472a;
+    color: #d2f8dc;
+}
+:root[data-lab-theme="p10k-rainbow"] .lab-jump-link:nth-child(3) {
+    background: #4d3c14;
+    color: #fef0b8;
+}
+:root[data-lab-theme="p10k-rainbow"] .lab-jump-link:nth-child(4) {
+    background: #2c3544;
+    color: #dce4ee;
+}
+
+:root[data-lab-theme="p10k-rainbow"] .lab-jump-link:hover {
+    filter: brightness(1.18);
+    color: #ffffff;
+}
+
+/* p10k RPROMPT angled right-side live indicator */
+:root[data-lab-theme="p10k-rainbow"] .lab-live-indicator {
+    height: 28px;
+    padding: 0 10px 0 15px;
+    border: none;
+    border-radius: 0 2px 2px 0;
+    background: #1b2838;
+    color: #cde3fb;
+    clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%);
+}
+
+:root[data-lab-theme="p10k-rainbow"] .lab-theme-btn {
+    border-color: #303946;
+    background: #1b222c;
+}
+
+/* ==========================================================================
+   Signature 2: p10k Multiline "╭─ Title ········" Dotted Prompt Connectors
+   ========================================================================== */
+
+:root[data-lab-theme="p10k-rainbow"] .widget-header {
+    padding: 0 2px;
+    margin-bottom: 6px;
+}
+
+:root[data-lab-theme="p10k-rainbow"] .widget-header h2 {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 8px;
+    font-size: 1.32rem;
+    color: var(--lab-text-1);
+}
+
+:root[data-lab-theme="p10k-rainbow"] .widget-header h2::before {
+    content: "╭─";
+    color: var(--lab-accent);
+    font-family: var(--font-mono);
+    font-weight: 400;
+    flex-shrink: 0;
+}
+
+:root[data-lab-theme="p10k-rainbow"] .widget-header h2::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    border-bottom: 1px dotted rgba(177, 186, 196, 0.34);
+    transform: translateY(1px);
+}
+
+/* Sharp meter segments */
+:root[data-lab-theme="p10k-rainbow"] .lab-meter-fill,
+:root[data-lab-theme="p10k-rainbow"] .lab-core-bar-track,
+:root[data-lab-theme="p10k-rainbow"] .lab-core-bar-fill {
+    border-radius: 1px;
+}
+
+:root[data-lab-theme="p10k-rainbow"] .lab-meter-fill.lab-fill-accent {
+    background: var(--lab-ok);
+}
+
+/* p10k Rainbow ANSI telemetry traces */
+:root[data-lab-theme="p10k-rainbow"] .lab-gpu-panel .lab-spark-card:nth-child(1):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #58a6ff;
+}
+:root[data-lab-theme="p10k-rainbow"] .lab-gpu-panel .lab-spark-card:nth-child(1):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(88, 166, 255, 0.15);
+}
+:root[data-lab-theme="p10k-rainbow"] .lab-gpu-panel .lab-spark-card:nth-child(2):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #3fb950;
+}
+:root[data-lab-theme="p10k-rainbow"] .lab-gpu-panel .lab-spark-card:nth-child(2):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(63, 185, 80, 0.15);
+}
+:root[data-lab-theme="p10k-rainbow"] .lab-gpu-panel .lab-spark-card:nth-child(3):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #39c5cf;
+}
+:root[data-lab-theme="p10k-rainbow"] .lab-gpu-panel .lab-spark-card:nth-child(3):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(57, 197, 207, 0.15);
+}
+:root[data-lab-theme="p10k-rainbow"] .lab-gpu-panel .lab-spark-card:nth-child(4):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #e3a622;
+}
+:root[data-lab-theme="p10k-rainbow"] .lab-gpu-panel .lab-spark-card:nth-child(4):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(227, 166, 34, 0.15);
+}
+
+:root[data-lab-theme="p10k-rainbow"] .lab-svc-port {
+    color: var(--lab-info);
+    border-color: rgba(57, 197, 207, 0.25);
+}
+
+/* Compact Mobile p10k Slanted Fit (390px single-line guarantee) */
+@media (max-width: 640px) {
+    :root[data-lab-theme="p10k-rainbow"] .nav-item.nav-item-current {
+        height: 24px;
+        padding: 0 11px 0 8px;
+        font-size: 1.2rem;
+        clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 100%, 0 100%);
+    }
+
+    :root[data-lab-theme="p10k-rainbow"] .lab-header-jumps {
+        margin-left: -3px;
+    }
+
+    :root[data-lab-theme="p10k-rainbow"] .lab-jump-link {
+        height: 24px;
+        padding: 0 9px 0 10px;
+        margin-left: -3px;
+        font-size: 1.1rem;
+        clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 100%, 5px 100%);
+    }
+
+    :root[data-lab-theme="p10k-rainbow"] .lab-live-indicator {
+        height: 24px;
+        padding: 0 7px 0 11px;
+        clip-path: polygon(6px 0, 100% 0, 100% 100%, 0 100%);
+    }
+
+    :root[data-lab-theme="p10k-rainbow"] .widget-header h2 {
+        font-size: 1.25rem;
+    }
+}

@@ -1,448 +1,148 @@
-<p align="center"><img src="docs/logo.png"></p>
-<h1 align="center">Glance</h1>
+# glance-lab
+
+**A self-hosted dashboard for one ML workstation and the AI coding agents running on it.**
+GPU, CPU, memory and disks; Claude Code, Codex and Antigravity sessions and their quotas;
+tmux panes and log tails; TensorBoard / JSONL / MLflow training curves; and links to the
+other web tools on the box. One page, readable on a phone, about 30 MB of RAM.
+
+glance-lab is a fork of [Glance](https://github.com/glanceapp/glance) with a set of `lab-*`
+widgets and a small read-only collector service. Everything Glance can do still works.
+
+> **Status:** early, built for one WSL2 + RTX laptop and now being cleaned up for others.
+> The widget UI text is currently Simplified Chinese; config keys and docs are English.
+> 中文简介见 [README.zh-CN.md](README.zh-CN.md)。
+
+<!-- Screenshots: add docs/glance-lab/screenshots/desktop.png and phone.png, then uncomment.
 <p align="center">
-  <a href="#installation">Install</a> •
-  <a href="docs/configuration.md#configuring-glance">Configuration</a> •
-  <a href="https://discord.com/invite/7KQ7Xa9kJd">Discord</a> •
-  <a href="https://github.com/sponsors/glanceapp">Sponsor</a>
+  <img src="docs/glance-lab/screenshots/desktop.png" width="70%" alt="glance-lab on a desktop browser">
+  <img src="docs/glance-lab/screenshots/phone.png" width="24%" alt="glance-lab on a phone">
 </p>
-<p align="center">
-  <a href="https://github.com/glanceapp/community-widgets">Community widgets</a> •
-  <a href="docs/preconfigured-pages.md">Preconfigured pages</a> •
-  <a href="docs/themes.md">Themes</a>
-</p>
+-->
 
-<p align="center">A lightweight, highly customizable dashboard that displays<br> your feeds in a beautiful, streamlined interface</p>
+## What it shows
 
-![](docs/images/readme-main-image.png)
+| Widget | Shows |
+|---|---|
+| `lab-gpu` | Per-GPU cards: utilization, VRAM with a limit line, power, temperature, clocks, history |
+| `lab-cpu`, `lab-memory`, `lab-disks` (or all in one `lab-system`) | CPU total, per-core heatmap and load; memory; disks (WSL's `C:` gets its own meter) |
+| `lab-agents` | Running Claude Code / Codex / Antigravity processes, recent sessions with subagents folded, last few events |
+| `lab-usage` | Quota windows, resets and pace for Claude Code, Codex and Antigravity (via [CodexBar](https://github.com/steipete/CodexBar) and `agy /usage`) |
+| `lab-tmux` | tmux sessions with every window and pane, the command running in each, and its recent output |
+| `lab-live` | Tails of chosen tmux panes and log files, with detected progress (`step 3/10`, `42%`) |
+| `lab-training` | Training curves from TensorBoard, Weights & Biases (local `.wandb` files, no login), MLflow and `metrics.jsonl`/CSV, with EMA smoothing; pick run and tag in the widget |
+| `lab-tensorboard` | TensorBoard link, up/down state and recent runs |
+| `lab-services` | Cards for your other web tools, grouped, with health checks; add and edit them in the page; optional tools show "not running" instead of an error |
+| `lab-metric` | Any single metric above as a small card |
 
-## Features
-### Various widgets
-* RSS feeds
-* Subreddit posts
-* Hacker News posts
-* Weather forecasts
-* YouTube channel uploads
-* Twitch channels
-* Market prices
-* Docker containers status
-* Server stats
-* Custom widgets
-* [and many more...](docs/configuration.md#configuring-glance)
+In the page, each viewer can:
 
-### Fast and lightweight
-* Low memory usage
-* Few dependencies
-* Minimal vanilla JS
-* Single <20mb binary available for multiple OSs & architectures and just as small Docker container
-* Uncached pages usually load within ~1s (depending on internet speed and number of widgets)
+- filter by section (hardware, sessions, services, lab) from the header, and switch between a
+  2- and 3-column grid; drag, hide or collapse widgets (touch works, long-press to drag);
+- draw each metric as btop-style block bars, a line chart, a ring gauge or plain text, with a
+  5-minute to 1-hour history window;
+- pick one of 12 themes (pure-black high contrast by default; Tokyo Night, Catppuccin, Gruvbox,
+  Nord, Solarized, …), all plain CSS in `extras/themes`;
+- choose how often the page refreshes (down to 1 s; only changed parts are redrawn, and
+  nothing refreshes while the tab is hidden).
 
-### Tons of customizability
-* Different layouts
-* As many pages/tabs as you need
-* Numerous configuration options for each widget
-* Multiple styles for some widgets
-* Custom CSS
+The clock in the header uses a 12-hour format.
 
-### Optimized for mobile devices
-Because you'll want to take it with you on the go.
+## How it fits together
 
-![](docs/images/mobile-preview.png)
-
-### Themeable
-Easily create your own theme by tweaking a few numbers or choose from one of the [already available themes](docs/themes.md).
-
-![](docs/images/themes-example.png)
-
-<br>
-
-## Configuration
-Configuration is done through YAML files, to learn more about how the layout works, how to add more pages and how to configure widgets, visit the [configuration documentation](docs/configuration.md#configuring-glance).
-<details>
-<summary><strong>Preview example configuration file</strong></summary>
-<br>
-
-```yaml
-pages:
-  - name: Home
-    columns:
-      - size: small
-        widgets:
-          - type: calendar
-            first-day-of-week: monday
-
-          - type: rss
-            limit: 10
-            collapse-after: 3
-            cache: 12h
-            feeds:
-              - url: https://selfh.st/rss/
-                title: selfh.st
-                limit: 4
-              - url: https://ciechanow.ski/atom.xml
-              - url: https://www.joshwcomeau.com/rss.xml
-                title: Josh Comeau
-              - url: https://samwho.dev/rss.xml
-              - url: https://ishadeed.com/feed.xml
-                title: Ahmad Shadeed
-
-          - type: twitch-channels
-            channels:
-              - theprimeagen
-              - j_blow
-              - piratesoftware
-              - cohhcarnage
-              - christitustech
-              - EJ_SA
-
-      - size: full
-        widgets:
-          - type: group
-            widgets:
-              - type: hacker-news
-              - type: lobsters
-
-          - type: videos
-            channels:
-              - UCXuqSBlHAE6Xw-yeJA0Tunw # Linus Tech Tips
-              - UCR-DXc1voovS8nhAvccRZhg # Jeff Geerling
-              - UCsBjURrPoezykLs9EqgamOA # Fireship
-              - UCBJycsmduvYEL83R_U4JriQ # Marques Brownlee
-              - UCHnyfMqiRRG1u-2MsSQLbXA # Veritasium
-
-          - type: group
-            widgets:
-              - type: reddit
-                subreddit: technology
-                show-thumbnails: true
-              - type: reddit
-                subreddit: selfhosted
-                show-thumbnails: true
-
-      - size: small
-        widgets:
-          - type: weather
-            location: London, United Kingdom
-            units: metric
-            hour-format: 12h
-
-          - type: markets
-            markets:
-              - symbol: SPY
-                name: S&P 500
-              - symbol: BTC-USD
-                name: Bitcoin
-              - symbol: NVDA
-                name: NVIDIA
-              - symbol: AAPL
-                name: Apple
-              - symbol: MSFT
-                name: Microsoft
-
-          - type: releases
-            cache: 1d
-            repositories:
-              - glanceapp/glance
-              - go-gitea/gitea
-              - immich-app/immich
-              - syncthing/syncthing
 ```
-</details>
-
-<br>
-
-## Installation
-
-Choose one of the following methods:
-
-<details>
-<summary><strong>Docker compose using provided directory structure (recommended)</strong></summary>
-<br>
-
-Create a new directory called `glance` as well as the template files within it by running:
-
-```bash
-mkdir glance && cd glance && curl -sL https://github.com/glanceapp/docker-compose-template/archive/refs/heads/main.tar.gz | tar -xzf - --strip-components 2
+ browser ──► glance-lab (Glance fork, :8000) ──► glance-lab-collector (127.0.0.1:8002, read-only)
+                                                 ├─ /proc, nvidia-smi, statfs
+                                                 ├─ ~/.claude/projects, ~/.codex/sessions,
+                                                 │  ~/.gemini/antigravity-cli/conversations   (metadata)
+                                                 ├─ TensorBoard / JSONL / MLflow runs, log files
+                                                 └─ ~/.local/state/glance-lab/  ◄── feeders (run as you, outside any sandbox)
+                                                        tmux-snapshot.tsv, tmux-panes/      tmux_feeder.sh
+                                                        usage.json                          usage_snapshot.py (codexbar, agy)
 ```
 
-*[click here to view the files that will be created](https://github.com/glanceapp/docker-compose-template/tree/main/root)*
+The collector never runs commands on request and never writes anything; HTTP handlers only
+read its in-memory cache. The two feeders are the only parts that touch tmux or your provider
+logins, and they write only small files (session names, pane text, quota percentages; no
+emails or tokens).
 
-Then, edit the following files as desired:
-* `docker-compose.yml` to configure the port, volumes and other containery things
-* `config/home.yml` to configure the widgets or layout of the home page
-* `config/glance.yml` if you want to change the theme or add more pages
+## Install
 
-<details>
-<summary>Other files you may want to edit</summary>
+Requirements: Linux with systemd (WSL2 works with `systemd=true`), Go 1.27+, Python 3, curl.
+Optional: `nvidia-smi`, `tmux`, the Antigravity CLI (`agy`), `bwrap`. The installer fetches the
+latest [CodexBar](https://github.com/steipete/CodexBar) CLI from GitHub for the quota widget
+(skip with `--no-codexbar`).
 
-* `.env` to configure environment variables that will be available inside configuration files
-* `assets/user.css` to add custom CSS
-</details>
-
-When ready, run:
-
-```bash
-docker compose up -d
+```sh
+git clone https://github.com/lawchli/glance-lab && cd glance-lab
+deploy/install.sh                 # builds, installs to ~/.local/share/glance-lab, starts user services
+$EDITOR ~/.config/glance-lab/glance.yml ~/.config/glance-lab/collector.json
+systemctl --user restart glance-lab-collector   # after editing collector.json (glance.yml reloads itself)
 ```
 
-If you encounter any issues, you can check the logs by running:
+Open <http://127.0.0.1:8000/>. To reach it from other devices, set `GLANCE_LAB_HOST` in
+`~/.config/glance-lab/glance-lab.env` to a private interface (for example your Tailscale IP) and
+`systemctl --user restart glance-lab`.
 
-```bash
-docker compose logs
+Docker Compose is supported as an alternative. See **[docs/glance-lab/DEPLOY.md](docs/glance-lab/DEPLOY.md)**
+for both paths, the optional bubblewrap sandbox, WSL notes, upgrades and removal.
+
+## Dependencies
+
+This repository holds only glance-lab's own code and the Glance code it extends. Everything else
+is fetched when you build or install:
+
+| Part | Stack | Third-party pieces |
+|---|---|---|
+| Dashboard (`glance-lab`) | Go, `html/template`, one static binary | Glance's Go modules from `go.mod`, downloaded by `go build`: yaml.v3, gjson, gopsutil, fsnotify, gofeed, utls, x/crypto, x/net, x/text |
+| Charts | inline SVG built in Go (sparklines, area charts, ring gauges, block bars) | none, no chart library |
+| Frontend | plain JavaScript modules and CSS served by the binary; no framework, no npm, no build step | Lucide icons (SVG, ISC) and a few font subsets (OFL), in the repo |
+| Collector (`glance-lab-collector`) | Go standard library only | none |
+| Feeders | bash (`tmux_feeder.sh`), Python 3 standard library (`usage_snapshot.py`) | `tmux`; CodexBar CLI and/or `agy` for quotas |
+| Install | systemd user units, bash | CodexBar CLI, latest GitHub release, checked against its published sha256 |
+| Docker option | `golang` build image, `debian:trixie-slim` runtime | NVIDIA Container Toolkit for GPUs |
+
+## Configure
+
+- `~/.config/glance-lab/glance.yml`: the page. Start from [config/glance.example.yml](config/glance.example.yml);
+  widget options are in **[docs/glance-lab/WIDGETS.md](docs/glance-lab/WIDGETS.md)**, and every stock
+  Glance widget and option in [docs/configuration.md](docs/configuration.md).
+- `~/.config/glance-lab/collector.json`: what the collector reads. Start from
+  [config/collector.example.json](config/collector.example.json); all keys are in
+  [collector/README.md](collector/README.md).
+- Themes: [docs/glance-lab/THEMES.md](docs/glance-lab/THEMES.md).
+
+## Security and privacy
+
+- The dashboard shows process lists, session names, short previews of recent agent events and
+  the tail of tmux panes, and anyone who can open it can add or edit service cards. **Do not expose it to the internet.** Bind it to `127.0.0.1` or a
+  private network (Tailscale, WireGuard), or turn on Glance's built-in authentication
+  (`auth:` in glance.yml, see [docs/configuration.md](docs/configuration.md)).
+- The collector listens on `127.0.0.1` only and its CORS list is empty by default.
+- Agent event previews are single lines, length-limited and pass through a secret filter, but
+  they are still your session content. Leave `claude_root` / `codex_root` / `agy_root` empty
+  to switch session reading off, and list tmux sessions whose output should never be captured in
+  `~/.local/state/glance-lab/tmux-panes.exclude`.
+- Optional: run the collector inside bubblewrap (read-only, its own PID namespace, only the
+  configured paths visible); see DEPLOY.md.
+
+## Development
+
+```sh
+make test      # go test for the dashboard and the collector
+make build     # build/glance-lab and build/glance-lab-collector
 ```
 
-<hr>
-</details>
-
-<details>
-<summary><strong>Docker compose manual</strong></summary>
-<br>
-
-Create a `docker-compose.yml` file with the following contents:
-
-```yaml
-services:
-  glance:
-    container_name: glance
-    image: glanceapp/glance
-    restart: unless-stopped
-    volumes:
-      - ./config:/app/config
-    ports:
-      - 8080:8080
-```
-
-Then, create a new directory called `config` and download the example starting [`glance.yml`](https://github.com/glanceapp/glance/blob/main/docs/glance.yml) file into it by running:
-
-```bash
-mkdir config && wget -O config/glance.yml https://raw.githubusercontent.com/glanceapp/glance/refs/heads/main/docs/glance.yml
-```
-
-Feel free to edit the `glance.yml` file to your liking, and when ready run:
-
-```bash
-docker compose up -d
-```
-
-If you encounter any issues, you can check the logs by running:
-
-```bash
-docker logs glance
-```
-
-<hr>
-</details>
-
-<details>
-<summary><strong>Manual binary installation</strong></summary>
-<br>
-
-Precompiled binaries are available for Linux, Windows and macOS (x86, x86_64, ARM and ARM64 architectures).
-
-### Linux
-
-Visit the [latest release page](https://github.com/glanceapp/glance/releases/latest) for available binaries. You can place the binary in `/opt/glance/` and have it start with your server via a [systemd service](https://linuxhandbook.com/create-systemd-services/). By default, when running the binary, it will look for a `glance.yml` file in the directory it's placed in. To specify a different path for the config file, use the `--config` option:
-
-```bash
-/opt/glance/glance --config /etc/glance.yml
-```
-
-To grab a starting template for the config file, run:
-
-```bash
-wget https://raw.githubusercontent.com/glanceapp/glance/refs/heads/main/docs/glance.yml
-```
-
-### Windows
-
-Download and extract the executable from the [latest release](https://github.com/glanceapp/glance/releases/latest) (most likely the file called `glance-windows-amd64.zip` if you're on a 64-bit system) and place it in a folder of your choice. Then, create a new text file called `glance.yml` in the same folder and paste the content from [here](https://raw.githubusercontent.com/glanceapp/glance/refs/heads/main/docs/glance.yml) in it. You should then be able to run the executable and access the dashboard by visiting `http://localhost:8080` in your browser.
-
-
-
-<hr>
-</details>
-
-<details>
-<summary><strong>Other</strong></summary>
-<br>
-
-Glance can also be installed through the following 3rd party channels:
-* [Proxmox VE Helper Script](https://community-scripts.org/scripts/glance?id=glance)
-* [NixOS package](https://search.nixos.org/packages?channel=unstable&show=glance)
-* [Hostinger](https://www.hostinger.com/vps/docker/glance)
-* [Coolify.io](https://coolify.io/docs/services/glance/)
-* [Podway](https://podway.io/start?app=glance&ref=docs-glance)
-
-<hr>
-</details>
-
-<br>
-
-## Common issues
-<details>
-<summary><strong>Requests timing out</strong></summary>
-
-The most common cause of this is when using Pi-Hole, AdGuard Home or other ad-blocking DNS services, which by default have a fairly low rate limit. Depending on the number of widgets you have in a single page, this limit can very easily be exceeded. To fix this, increase the rate limit in the settings of your DNS service.
-
-If using Podman, in some rare cases the timeout can be caused by an unknown issue, in which case it may be resolved by adding the following to the bottom of your `docker-compose.yml` file:
-```yaml
-networks:
-  podman:
-    external: true
-```
-</details>
-
-<details>
-<summary><strong>Broken layout for markets, bookmarks or other widgets</strong></summary>
-
-This is almost always caused by the browser extension Dark Reader. To fix this, disable dark mode for the domain where Glance is hosted.
-</details>
-
-<details>
-<summary><strong>cannot unmarshal !!map into []glance.page</strong></summary>
-
-The most common cause of this is having a `pages` key in your `glance.yml` and then also having a `pages` key inside one of your included pages. To fix this, remove the `pages` key from the top of your included pages.
-
-</details>
-
-<br>
-
-## FAQ
-<details>
-<summary><strong>Does the information on the page update automatically?</strong></summary>
-No, a page refresh is required to update the information. Some things do dynamically update where it makes sense, like the clock widget and the relative time showing how long ago something happened.
-</details>
-
-<details>
-<summary><strong>How frequently do widgets update?</strong></summary>
-No requests are made periodically in the background, information is only fetched upon loading the page and then cached. The default cache lifetime is different for each widget and can be configured.
-</details>
-
-<details>
-<summary><strong>Can I create my own widgets?</strong></summary>
-
-Yes, there are multiple ways to create custom widgets:
-* `iframe` widget - allows you to embed things from other websites
-* `html` widget - allows you to insert your own static HTML
-* `extension` widget - fetch HTML from a URL
-* `custom-api` widget - fetch JSON from a URL and render it using custom HTML
-</details>
-
-<details>
-<summary><strong>Can I change the title of a widget?</strong></summary>
-
-Yes, the title of all widgets can be changed by specifying the `title` property in the widget's configuration:
-
-```yaml
-- type: rss
-  title: My custom title
-
-- type: markets
-  title: My custom title
-
-- type: videos
-  title: My custom title
-
-# and so on for all widgets...
-```
-</details>
-
-<br>
-
-## Feature requests
-
-New feature suggestions are always welcome and will be considered, though please keep in mind that some of them may be out of scope for what the project is trying to achieve (or is reasonably capable of). If you have an idea for a new feature and would like to share it, you can do so [here](https://github.com/glanceapp/glance/issues/new?template=feature_request.yml).
-
-Feature requests are tagged with one of the following:
-
-* [Roadmap](https://github.com/glanceapp/glance/labels/roadmap) - will be implemented in a future release
-* [Backlog](https://github.com/glanceapp/glance/labels/backlog) - may be implemented in the future but needs further feedback or interest from the community
-* [Icebox](https://github.com/glanceapp/glance/labels/icebox) - no plans to implement as it doesn't currently align with the project's goals or capabilities, may be revised at a later date
-
-<br>
-
-## Building from source
-
-Choose one of the following methods:
-
-<details>
-<summary><strong>Build binary with Go</strong></summary>
-<br>
-
-Requirements: [Go](https://go.dev/dl/) >= v1.23
-
-To build the project for your current OS and architecture, run:
-
-```bash
-go build -o build/glance .
-```
-
-To build for a specific OS and architecture, run:
-
-```bash
-GOOS=linux GOARCH=amd64 go build -o build/glance .
-```
-
-[*click here for a full list of GOOS and GOARCH combinations*](https://go.dev/doc/install/source#:~:text=$GOOS%20and%20$GOARCH)
-
-Alternatively, if you just want to run the app without creating a binary, like when you're testing out changes, you can run:
-
-```bash
-go run .
-```
-<hr>
-</details>
-
-<details>
-<summary><strong>Build project and Docker image with Docker</strong></summary>
-<br>
-
-Requirements: [Docker](https://docs.docker.com/engine/install/)
-
-To build the project and image using just Docker, run:
-
-*(replace `owner` with your name or organization)*
-
-```bash
-docker build -t owner/glance:latest .
-```
-
-If you wish to push the image to a registry (by default Docker Hub), run:
-
-```bash
-docker push owner/glance:latest
-```
-
-<hr>
-</details>
-
-<br>
-
-## Contributing guidelines
-
-* Before working on a new feature it's preferable to submit a feature request first and state that you'd like to implement it yourself
-* Please don't submit PRs for feature requests that are either in the roadmap<sup>[1]</sup>, backlog<sup>[2]</sup> or icebox<sup>[3]</sup>
-* Use `dev` for the base branch if you're adding new features or fixing bugs, otherwise use `main`
-* Avoid introducing new dependencies
-* Avoid making backwards-incompatible configuration changes
-* Avoid introducing new colors or hard-coding colors, use the standard `primary`, `positive` and `negative`
-* For icons, try to use [heroicons](https://heroicons.com/) where applicable
-* Provide a screenshot of the changes if UI related where possible
-* No `package.json`
-
-<details>
-<summary><strong><sup>[1] [2] [3]</sup></strong></summary>
-
-[1] The feature likely already has work put into it that may conflict with your implementation
-
-[2] The demand, implementation or functionality for this feature is not yet clear
-
-[3] No plans to add this feature for the time being
-
-</details>
-
-<br>
-
-## Thank you
-
-To all the people who were generous enough to [sponsor](https://github.com/sponsors/glanceapp) the project and to everyone who has contributed in any way, be it PRs, submitting issues, helping others in the discussions or Discord server, creating guides and tools or just mentioning Glance on social media. Your support is greatly appreciated and helps keep the project going.
+The fork keeps Glance's module path and layout so upstream changes merge cleanly; glance-lab code
+lives in `internal/glance/*lab*`, `internal/glance/templates/lab-*.html`,
+`internal/glance/static/css/widget-lab.css`, `collector/`, `extras/`, `scripts/` and `deploy/`.
+It is based on Glance v0.8.8.
+
+## License
+
+AGPL-3.0, the same as Glance (see [LICENSE](LICENSE)). If you run a modified glance-lab as a
+network service for other people, the AGPL asks you to offer them its source.
+Bundled fonts, icons and theme palettes keep their own licenses; see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Not affiliated with Anthropic, OpenAI, Google or the Glance authors. Product names are used only
+to say what the widgets read.

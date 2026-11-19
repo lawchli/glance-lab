@@ -1,0 +1,120 @@
+{{ template "widget-base.html" . }}
+
+{{ define "widget-content" }}
+<div class="lab-training-panel" id="sec-{{ .WidgetKey }}">
+    {{ if .Stale }}<p class="lab-training-notice">数据延迟</p>{{ end }}
+    {{ if not .Runs }}
+    <p class="lab-empty-inline">{{ if .Available }}暂无训练数据{{ else }}采集器未响应{{ end }}</p>
+    {{ else }}
+    {{ range $i, $slot := .Slots }}
+    {{ if eq $i 0 }}
+    {{ template "lab-training-slot-view" (dict "Index" $i "Slot" $slot "Runs" $.Runs) }}
+    {{ end }}
+    {{ end }}
+    {{ if gt (len .Slots) 1 }}
+    <details class="lab-more" data-lab-detail="training-more">
+        <summary class="lab-more-summary">更多训练曲线 ({{ sub (len .Slots) 1 }})</summary>
+        <div class="lab-more-body">
+            {{ range $i, $slot := .Slots }}
+            {{ if gt $i 0 }}
+            {{ template "lab-training-slot-view" (dict "Index" $i "Slot" $slot "Runs" $.Runs) }}
+            {{ end }}
+            {{ end }}
+        </div>
+    </details>
+    {{ end }}
+    {{ end }}
+</div>
+{{ end }}
+
+{{ define "lab-training-slot-view" }}
+<section class="lab-training-slot">
+    <div class="lab-training-controls" data-lab-training-slot="{{ .Index }}">
+        <label><span class="lab-muted">运行</span>
+            <select data-lab-training-run required>
+                {{ if not .Slot.Run }}<option value="" selected disabled>{{ if .Slot.Ref.Run }}{{ .Slot.Ref.Run }}（未找到）{{ else }}选择运行{{ end }}</option>{{ end }}
+                {{ range .Runs }}
+                <option value="{{ .Option }}"{{ if and (eq .Source $.Slot.Ref.Source) (eq .Run $.Slot.Ref.Run) }} selected{{ end }}>{{ if .SourceLabel }}{{ .SourceLabel }}{{ else }}{{ .Source }}{{ end }} / {{ .Run }}</option>
+                {{ end }}
+            </select>
+        </label>
+        <label><span class="lab-muted">指标</span>
+            <select data-lab-training-tag{{ if not .Slot.Run }} disabled{{ end }} required>
+                {{ if .Slot.Run }}
+                {{ if not .Slot.TagAvailable }}<option value="" selected disabled>{{ .Slot.Ref.Tag }}（未找到）</option>{{ end }}
+                {{ range .Slot.Run.Tags }}
+                <option value="{{ . }}"{{ if eq . $.Slot.Ref.Tag }} selected{{ end }}>{{ . }}</option>
+                {{ end }}
+                {{ end }}
+            </select>
+        </label>
+        <p class="lab-settings-feedback" role="status"></p>
+    </div>
+    {{ if .Slot.Curve.Available }}
+    <div class="lab-train-card">
+        <div class="lab-train-head">
+            <div class="lab-train-title-group">
+                <span class="lab-train-tag lab-num">{{ .Slot.Curve.Tag }}</span>
+                <span class="lab-train-legend lab-num">
+                    {{ if gt .Slot.Curve.Smoothing 0.0 }}
+                    <span class="lab-train-key"><i class="lab-legend-line lab-legend-smooth" aria-hidden="true"></i>平滑 EMA {{ .Slot.Curve.SmoothingText }}</span>
+                    <span class="lab-train-key"><i class="lab-legend-line lab-legend-raw" aria-hidden="true"></i>原始</span>
+                    {{ else }}
+                    <span class="lab-train-key"><i class="lab-legend-line lab-legend-smooth" aria-hidden="true"></i>原始值</span>
+                    {{ end }}
+                </span>
+            </div>
+            <div class="lab-train-val-group lab-num">
+                <span class="lab-train-val-main" title="最后一步 {{ .Slot.Curve.LastStep }} 原始值 {{ .Slot.Curve.RawLastText }}">{{ .Slot.Curve.RawLastText }}</span>
+                {{ if gt .Slot.Curve.Smoothing 0.0 }}
+                <span class="lab-train-val-sub">平滑 {{ .Slot.Curve.SmoothLastText }}</span>
+                {{ end }}
+            </div>
+        </div>
+        <div class="lab-train-grid">
+            <div class="lab-train-yaxis lab-num" aria-hidden="true">
+                {{ range .Slot.Curve.YTicks }}
+                <span class="lab-train-ytick" style="top: {{ printf "%.2f" .TopPct }}%">{{ .Label }}</span>
+                {{ end }}
+            </div>
+            <div class="lab-train-plot">
+                <svg viewBox="0 0 600 220" preserveAspectRatio="none" class="lab-train-svg" aria-hidden="true">
+                    {{ range .Slot.Curve.YTicks }}
+                    <line x1="0" y1="{{ printf "%.1f" .SVG_Y }}" x2="600" y2="{{ printf "%.1f" .SVG_Y }}" class="{{ if .Baseline }}lab-train-baseline{{ else }}lab-train-gridline-x{{ end }}"/>
+                    {{ end }}
+                    {{ range .Slot.Curve.XTicks }}
+                    {{ if .Gridline }}
+                    <line x1="{{ printf "%.1f" .SVG_X }}" y1="0" x2="{{ printf "%.1f" .SVG_X }}" y2="220" class="lab-train-gridline-y"/>
+                    {{ end }}
+                    {{ end }}
+                    {{ if not .Slot.Curve.SinglePoint }}
+                    <path d="{{ .Slot.Curve.AreaPath }}" class="lab-train-area"/>
+                    {{ if gt .Slot.Curve.Smoothing 0.0 }}
+                    <path d="{{ .Slot.Curve.RawPath }}" class="lab-train-raw-line"/>
+                    {{ end }}
+                    <path d="{{ .Slot.Curve.SmoothPath }}" class="lab-train-smooth-line"/>
+                    {{ end }}
+                </svg>
+                {{ if and (not .Slot.Curve.SinglePoint) (gt .Slot.Curve.Smoothing 0.0) }}
+                <span class="lab-train-dot-raw" style="left: {{ printf "%.2f" .Slot.Curve.LastXPct }}%; top: {{ printf "%.2f" .Slot.Curve.LastRawYPct }}%" aria-hidden="true"></span>
+                {{ end }}
+                <span class="lab-train-dot-smooth" style="left: {{ printf "%.2f" .Slot.Curve.LastXPct }}%; top: {{ printf "%.2f" .Slot.Curve.LastSmoothYPct }}%" aria-hidden="true"></span>
+            </div>
+            <div class="lab-train-xaxis lab-num" aria-hidden="true">
+                {{ range .Slot.Curve.XTicks }}
+                <span class="lab-train-xtick lab-train-xtick-{{ .Align }}" style="left: {{ printf "%.2f" .LeftPct }}%">{{ .Label }}</span>
+                {{ end }}
+            </div>
+        </div>
+    </div>
+    <div class="lab-training-foot lab-num">
+        <span>最后一步 {{ .Slot.Curve.LastStep }} · {{ .Slot.Curve.Count }} 个采样点</span>
+        <span>范围 {{ .Slot.Curve.RangeText }}{{ if or .Slot.Curve.Stale (and .Slot.Run .Slot.Run.Stale) }} · <span class="lab-training-notice">数据延迟</span>{{ end }}</span>
+    </div>
+    {{ else if .Slot.Run }}
+    <p class="lab-empty-inline">{{ if .Slot.Ref.Tag }}{{ .Slot.Ref.Tag }} 暂无曲线{{ else }}选择一个指标{{ end }}</p>
+    {{ else }}
+    <p class="lab-empty-inline">选择一个有标量数据的训练运行</p>
+    {{ end }}
+</section>
+{{ end }}

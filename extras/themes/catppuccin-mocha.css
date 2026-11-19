@@ -1,0 +1,112 @@
+/* ==========================================================================
+   Theme: Catppuccin Mocha (catppuccin/catppuccin official Mocha palette)
+   Palette: Crust #11111b, Mantle #181825, Base #1e1e2e, Surface0 #313244,
+            Text #cdd6f4, Subtext1 #bac2de, Overlay2 #9399b2,
+            Blue #89b4fa, Teal #94e2d5, Green #a6e3a1, Peach #fab387,
+            Red #f38ba8
+   ========================================================================== */
+
+:root[data-lab-theme="catppuccin-mocha"] {
+    /* Velvety Mocha Surfaces */
+    --lab-bg-deep: #11111b;
+    --lab-bg-page: #181825;
+    --lab-bg-card: #1e1e2e;
+    --lab-bg-raised: #2a2b3d;
+    --lab-bg-hover: #313244;
+    --lab-bg-subtle: rgba(205, 214, 244, 0.05);
+    --lab-hairline: rgba(205, 214, 244, 0.09);
+    --lab-hairline-strong: rgba(137, 180, 250, 0.24);
+
+    /* Three Text Roles (all >= 5.8:1 on Base) */
+    --lab-text-1: #cdd6f4;
+    --lab-text-2: #bac2de;
+    --lab-text-3: #9399b2;
+
+    /* Soothing Pastel Semantic Colors */
+    --lab-accent: #89b4fa;
+    --lab-accent-soft: rgba(137, 180, 250, 0.16);
+    --lab-accent-contrast: #11111b;
+    --lab-ok: #a6e3a1;
+    --lab-ok-border: rgba(166, 227, 161, 0.30);
+    --lab-info: #94e2d5;
+    --lab-warn: #fab387;
+    --lab-warn-soft: rgba(250, 179, 135, 0.16);
+    --lab-alert: #f38ba8;
+    --lab-alert-soft: rgba(243, 139, 168, 0.18);
+    --lab-alert-border: rgba(243, 139, 168, 0.45);
+    --lab-alert-bg: rgba(243, 139, 168, 0.06);
+
+    /* Telemetry & Charts */
+    --lab-meter-neutral: #7f849c;
+    --lab-tick: #f38ba8;
+    --lab-spark-grid: rgba(205, 214, 244, 0.08);
+    --lab-spark-threshold: rgba(243, 139, 168, 0.72);
+    --lab-spark-area: rgba(148, 226, 213, 0.16);
+    --lab-spark-line: #94e2d5;
+    --lab-core-track: rgba(205, 214, 244, 0.05);
+    --lab-core-fill: #89b4fa;
+
+    /* Cozy Rounded Geometry */
+    --lab-radius-card: 16px;
+    --lab-radius-panel: 10px;
+    --lab-radius-row: 8px;
+    --lab-radius-tag: 6px;
+    --lab-card-border: 1px solid rgba(205, 214, 244, 0.08);
+    --lab-card-shadow: 0 2px 10px rgba(17, 17, 27, 0.35), inset 0 1px 0 rgba(205, 214, 244, 0.04);
+    --lab-header-bg: #1e1e2e;
+    --lab-header-border: rgba(205, 214, 244, 0.10);
+}
+
+/* Signature: soft capsule meter tracks & gentle dot accent before widget headers */
+:root[data-lab-theme="catppuccin-mocha"] .lab-meter-track {
+    border-radius: 999px;
+}
+
+:root[data-lab-theme="catppuccin-mocha"] .lab-meter-fill {
+    border-radius: 999px;
+}
+
+:root[data-lab-theme="catppuccin-mocha"] .widget-header h2 {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+:root[data-lab-theme="catppuccin-mocha"] .widget-header h2::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--lab-info);
+    flex-shrink: 0;
+}
+
+/* Soft pastel series differentiation on GPU sparklines */
+:root[data-lab-theme="catppuccin-mocha"] .lab-gpu-panel .lab-spark-card:nth-child(1):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #89b4fa;
+}
+:root[data-lab-theme="catppuccin-mocha"] .lab-gpu-panel .lab-spark-card:nth-child(1):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(137, 180, 250, 0.15);
+}
+:root[data-lab-theme="catppuccin-mocha"] .lab-gpu-panel .lab-spark-card:nth-child(2):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #94e2d5;
+}
+:root[data-lab-theme="catppuccin-mocha"] .lab-gpu-panel .lab-spark-card:nth-child(2):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(148, 226, 213, 0.15);
+}
+:root[data-lab-theme="catppuccin-mocha"] .lab-gpu-panel .lab-spark-card:nth-child(3):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #a6e3a1;
+}
+:root[data-lab-theme="catppuccin-mocha"] .lab-gpu-panel .lab-spark-card:nth-child(3):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(166, 227, 161, 0.14);
+}
+:root[data-lab-theme="catppuccin-mocha"] .lab-gpu-panel .lab-spark-card:nth-child(4):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #fab387;
+}
+:root[data-lab-theme="catppuccin-mocha"] .lab-gpu-panel .lab-spark-card:nth-child(4):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(250, 179, 135, 0.14);
+}
+
+:root[data-lab-theme="catppuccin-mocha"] .lab-svc-card:hover {
+    border-color: rgba(137, 180, 250, 0.34);
+}

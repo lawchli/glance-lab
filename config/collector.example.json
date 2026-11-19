@@ -1,0 +1,44 @@
+{
+  "listen": "127.0.0.1:8002",
+  "allowed_origins": [],
+  "sample_seconds": 2,
+  "history_seconds": 3600,
+  "disk_paths": [
+    "/"
+  ],
+  "tmux_snapshot": "~/.local/state/glance-lab/tmux-snapshot.tsv",
+  "tmux_panes_dir": "~/.local/state/glance-lab/tmux-panes",
+  "usage_snapshot": "~/.local/state/glance-lab/usage.json",
+  "claude_root": "~/.claude/projects",
+  "codex_root": "~/.codex/sessions",
+  "agy_root": "~/.gemini/antigravity-cli/conversations",
+  "logs": [
+    {
+      "name": "jobs",
+      "glob": "~/jobs/*/*.log",
+      "kind": "job"
+    }
+  ],
+  "training": [
+    {
+      "type": "tensorboard",
+      "name": "tensorboard",
+      "root": "~/runs"
+    },
+    {
+      "type": "jsonl",
+      "name": "jsonl",
+      "root": "~/runs"
+    },
+    {
+      "type": "wandb",
+      "name": "wandb",
+      "root": "~/runs"
+    },
+    {
+      "type": "mlflow",
+      "name": "mlflow",
+      "root": "~/mlruns"
+    }
+  ]
+}

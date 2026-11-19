@@ -1,0 +1,100 @@
+{{ template "widget-base.html" . }}
+
+{{ define "widget-content" }}
+{{ if not .Available }}
+<div class="lab-empty-state lab-empty-alert">GPU 采集器数据暂不可用</div>
+{{ else }}
+<div class="lab-gpu-panel lab-mode-{{ .DisplayMode }}" id="sec-gpu">
+    {{ if gt .Overview.GPUCount 1 }}
+    <!-- Multi-GPU Overview Bar -->
+    <div class="lab-gpu-overview" data-lab-part="gpu-overview">
+        <div class="lab-gpu-overview-left">
+            <span class="lab-status-dot lab-status-{{ .Overview.StatusLevel }}"></span>
+            <span class="lab-overview-title">{{ .Overview.GPUCount }} GPU</span>
+            <span class="lab-overview-sep">·</span>
+            <span class="lab-overview-status lab-text-{{ .Overview.StatusLevel }}">{{ .Overview.StatusText }}</span>
+        </div>
+        <div class="lab-gpu-overview-metrics lab-num">
+            <span>均占 <strong>{{ .Overview.AvgUtil }}%</strong></span>
+            <span>总显存 <strong class="{{ if .Overview.AnyVRAMAlert }}lab-text-alert{{ end }}">{{ printf "%.1f" .Overview.TotalMemUsedGB }}/{{ printf "%.0f" .Overview.TotalMemTotalGB }}G</strong></span>
+            <span>总功耗 <strong>{{ printf "%.0f" .Overview.TotalPowerW }}W</strong></span>
+            <span>最高 <strong class="{{ if .Overview.AnyTempAlert }}lab-text-alert{{ end }}">{{ .Overview.MaxTempC }}°C</strong></span>
+        </div>
+    </div>
+    {{ end }}
+
+    {{ range .GPUs }}
+    <div class="lab-gpu-card{{ if or .VRAMAlert .TempAlert }} lab-gpu-card-alert{{ end }}">
+        <!-- Card Header -->
+        <div class="lab-gpu-header" data-lab-part="gpu-{{ .Index }}-head">
+            <div class="lab-gpu-identity" title="{{ .Name }}">
+                <span class="lab-status-dot lab-status-{{ if or .VRAMAlert .TempAlert }}alert{{ else if or .VRAMWarn .TempWarn }}warn{{ else }}ok{{ end }}"></span>
+                <span class="lab-gpu-name">{{ .ShortName }}</span>
+                <span class="lab-muted lab-num">{{ .PState }}</span>
+            </div>
+            <div class="lab-gpu-clocks-tag lab-num">
+                SM {{ .ClockSM }} / {{ .ClockMem }} MHz{{ if .HasFan }} · 风扇 {{ .FanPct }}%{{ end }}
+            </div>
+        </div>
+
+        {{ if $.UseCustomFlow }}
+        <!-- Server-Side Customized Metric Layout (bar / graph / gauge / text / mixed) -->
+        <div class="lab-metric-flow">
+            {{ range .MetricItems }}
+            {{ template "lab-metric-item" . }}
+            {{ end }}
+        </div>
+        {{ else }}
+        <!-- Btop-style horizontal segmented bars with safety threshold ticks -->
+        <div class="lab-meters lab-meters-btop">
+            <div class="lab-meter-row">
+                <span class="lab-meter-label">占用</span>
+                <div class="lab-meter-track lab-btop-track" data-lab-part="gpu-{{ .Index }}-mt-util"><div class="lab-btop-bg"></div><div class="lab-btop-fill" style="--pct: {{ .UtilGPU }}%"></div></div>
+                <span class="lab-meter-val lab-num" data-lab-part="gpu-{{ .Index }}-s-util">{{ .UtilGPU }}%</span>
+            </div>
+
+            <div class="lab-meter-row">
+                <span class="lab-meter-label">显存</span>
+                <div class="lab-meter-track lab-btop-track" title="显存上限 {{ printf "%.1f" .VRAMThresholdGB }} GB" data-lab-part="gpu-{{ .Index }}-mt-vram"><div class="lab-btop-bg"></div><div class="lab-btop-fill{{ if .VRAMAlert }} is-alert{{ else if .VRAMWarn }} is-warn{{ end }}" style="--pct: {{ printf "%.1f" .MemPct }}%"></div><div class="lab-meter-tick" style="left: {{ printf "%.1f" .VRAMTickPct }}%" title="上限 {{ printf "%.1f" .VRAMThresholdGB }} GB"></div></div>
+                <span class="lab-meter-val lab-num"><span data-lab-part="gpu-{{ .Index }}-s-vram"><span class="{{ if .VRAMAlert }}lab-text-alert{{ else if .VRAMWarn }}lab-text-warn{{ end }}">{{ printf "%.2f" .MemUsedGB }}G</span></span> <span class="lab-muted" data-lab-part="gpu-{{ .Index }}-mv-vram">{{ printf "%.0f" .MemPct }}%</span></span>
+            </div>
+
+            <div class="lab-meter-row">
+                <span class="lab-meter-label">功耗</span>
+                <div class="lab-meter-track lab-btop-track" data-lab-part="gpu-{{ .Index }}-mt-power"><div class="lab-btop-bg"></div><div class="lab-btop-fill" style="--pct: {{ printf "%.1f" .PowerPct }}%"></div></div>
+                <span class="lab-meter-val lab-num"><span data-lab-part="gpu-{{ .Index }}-s-power">{{ printf "%.1f" .PowerDraw }}W</span> <span class="lab-muted" data-lab-part="gpu-{{ .Index }}-mv-power">/ {{ printf "%.0f" .PowerLimit }}W</span></span>
+            </div>
+
+            <div class="lab-meter-row">
+                <span class="lab-meter-label">温度</span>
+                <div class="lab-meter-track lab-btop-track" title="温度上限 {{ .TempThresholdC }}°C" data-lab-part="gpu-{{ .Index }}-mt-temp"><div class="lab-btop-bg"></div><div class="lab-btop-fill{{ if .TempAlert }} is-alert{{ else if .TempWarn }} is-warn{{ end }}" style="--pct: {{ printf "%.1f" .TempPct }}%"></div><div class="lab-meter-tick" style="left: {{ printf "%.1f" .TempTickPct }}%" title="上限 {{ .TempThresholdC }}°C"></div></div>
+                <span class="lab-meter-val lab-num"><span data-lab-part="gpu-{{ .Index }}-s-temp"><span class="{{ if .TempAlert }}lab-text-alert{{ else if .TempWarn }}lab-text-warn{{ end }}">{{ .TempC }}°C</span></span> <span class="lab-muted" data-lab-part="gpu-{{ .Index }}-mv-temp">/ {{ .TempThresholdC }}°</span></span>
+            </div>
+        </div>
+
+        <details class="lab-more" data-lab-detail="gpu-{{ .Index }}-more">
+            <summary class="lab-more-summary">频率与历史曲线（<span data-lab-part="gpu-{{ .Index }}-span">{{ .HistorySpan }}</span>）</summary>
+            <div class="lab-more-body">
+                <div class="lab-meters lab-meters-btop">
+                    <div class="lab-meter-row">
+                        <span class="lab-meter-label">频率</span>
+                        <div class="lab-meter-track lab-btop-track" data-lab-part="gpu-{{ .Index }}-mt-clock"><div class="lab-btop-bg"></div><div class="lab-btop-fill" style="--pct: {{ printf "%.1f" .ClockSMPct }}%"></div></div>
+                        <span class="lab-meter-val lab-num" data-lab-part="gpu-{{ .Index }}-mv-clock">SM {{ .ClockSM }} <span class="lab-muted">/ {{ .ClockMem }} MHz</span></span>
+                    </div>
+                </div>
+
+                <div class="lab-spark-grid" data-lab-part="gpu-{{ .Index }}-sparks">
+                    {{ template "lab-spark-card" .SparkUtil }}
+                    {{ template "lab-spark-card" .SparkMem }}
+                    {{ template "lab-spark-card" .SparkPower }}
+                    {{ template "lab-spark-card" .SparkTemp }}
+                </div>
+                <div class="lab-footnote lab-num">上限：显存 {{ printf "%.1f" .VRAMThresholdGB }}G · 温度 {{ .TempThresholdC }}°C</div>
+            </div>
+        </details>
+        {{ end }}
+    </div>
+    {{ end }}
+</div>
+{{ end }}
+{{ end }}

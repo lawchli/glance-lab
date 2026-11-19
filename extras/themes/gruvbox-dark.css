@@ -1,0 +1,136 @@
+/* ==========================================================================
+   Theme: Gruvbox Retro (morhetz/gruvbox Dark Medium/Hard)
+   Palette: bg0_h #1d2021, bg0 #282828, bg1 #3c3836, fg0 #fbf1c7, fg1 #ebdbb2,
+            fg4 #a89984, Yellow #fabd2f, Green #b8bb26, Orange #fe8019,
+            Red #fb4934/#ff6c56, Aqua #8ec07c, Blue #83a598
+   ========================================================================== */
+
+@font-face {
+    font-family: 'IBM Plex Mono Local';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/ibm-plex-mono-latin-400.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'IBM Plex Mono Local';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../fonts/ibm-plex-mono-latin-500.woff2') format('woff2');
+}
+
+:root[data-lab-theme="gruvbox-dark"] {
+    --font-mono: 'IBM Plex Mono Local', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --lab-font-display: 'IBM Plex Mono Local', var(--font-sans);
+
+    /* Retro Warm Charcoal Surfaces */
+    --lab-bg-deep: #181a1b;
+    --lab-bg-page: #1d2021;
+    --lab-bg-card: #282828;
+    --lab-bg-raised: #32302f;
+    --lab-bg-hover: #3c3836;
+    --lab-bg-subtle: rgba(235, 219, 178, 0.05);
+    --lab-hairline: rgba(235, 219, 178, 0.12);
+    --lab-hairline-strong: rgba(250, 189, 47, 0.30);
+
+    /* Warm Cream Text Roles (all >= 5.3:1 on #282828) */
+    --lab-text-1: #fbf1c7;
+    --lab-text-2: #ebdbb2;
+    --lab-text-3: #a89984;
+
+    /* Gruvbox Semantic Palette */
+    --lab-accent: #fabd2f;
+    --lab-accent-soft: rgba(250, 189, 47, 0.16);
+    --lab-accent-contrast: #1d2021;
+    --lab-ok: #b8bb26;
+    --lab-ok-border: rgba(184, 187, 38, 0.32);
+    --lab-info: #83a598;
+    --lab-warn: #fe8019;
+    --lab-warn-soft: rgba(254, 128, 25, 0.18);
+    --lab-alert: #ff6c56;
+    --lab-alert-soft: rgba(251, 73, 52, 0.20);
+    --lab-alert-border: rgba(251, 73, 52, 0.48);
+    --lab-alert-bg: rgba(251, 73, 52, 0.06);
+
+    /* Retro Oscilloscope Telemetry */
+    --lab-meter-neutral: #928374;
+    --lab-tick: #fb4934;
+    --lab-spark-grid: rgba(235, 219, 178, 0.10);
+    --lab-spark-threshold: rgba(251, 73, 52, 0.75);
+    --lab-spark-area: rgba(142, 192, 124, 0.16);
+    --lab-spark-line: #8ec07c;
+    --lab-core-track: rgba(235, 219, 178, 0.06);
+    --lab-core-fill: #b8bb26;
+
+    /* Industrial Micro-Radius Geometry */
+    --lab-radius-card: 4px;
+    --lab-radius-panel: 3px;
+    --lab-radius-row: 2px;
+    --lab-radius-tag: 2px;
+    --lab-card-border: 1px solid #433e3a;
+    --lab-card-shadow: inset 0 1px 0 rgba(251, 241, 199, 0.04);
+    --lab-header-bg: #282828;
+    --lab-header-border: #504945;
+}
+
+/* Signature: crisp vintage hardware bracket feel on headers and stat cells */
+:root[data-lab-theme="gruvbox-dark"] .widget-header h2 {
+    color: var(--lab-text-1);
+    letter-spacing: 0.01em;
+}
+
+:root[data-lab-theme="gruvbox-dark"] .widget-header h2::before {
+    content: "// ";
+    color: var(--lab-accent);
+    font-family: var(--font-mono);
+    font-weight: 400;
+}
+
+/* Normal accent meters use Gruvbox Aqua so Yellow stays highlight & Orange stays warn */
+:root[data-lab-theme="gruvbox-dark"] .lab-meter-fill.lab-fill-accent {
+    background: #8ec07c;
+}
+
+/* Sharp meter segments */
+:root[data-lab-theme="gruvbox-dark"] .lab-meter-fill,
+:root[data-lab-theme="gruvbox-dark"] .lab-core-bar-track,
+:root[data-lab-theme="gruvbox-dark"] .lab-core-bar-fill {
+    border-radius: 1px;
+}
+
+/* Retro oscilloscope sparkline colors */
+:root[data-lab-theme="gruvbox-dark"] .lab-gpu-panel .lab-spark-card:nth-child(1):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #b8bb26;
+}
+:root[data-lab-theme="gruvbox-dark"] .lab-gpu-panel .lab-spark-card:nth-child(1):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(184, 187, 38, 0.14);
+}
+:root[data-lab-theme="gruvbox-dark"] .lab-gpu-panel .lab-spark-card:nth-child(2):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #8ec07c;
+}
+:root[data-lab-theme="gruvbox-dark"] .lab-gpu-panel .lab-spark-card:nth-child(2):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(142, 192, 124, 0.14);
+}
+:root[data-lab-theme="gruvbox-dark"] .lab-gpu-panel .lab-spark-card:nth-child(3):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #fabd2f;
+}
+:root[data-lab-theme="gruvbox-dark"] .lab-gpu-panel .lab-spark-card:nth-child(3):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(250, 189, 47, 0.14);
+}
+:root[data-lab-theme="gruvbox-dark"] .lab-gpu-panel .lab-spark-card:nth-child(4):not(.lab-spark-card-alert) .lab-spark-line {
+    stroke: #fe8019;
+}
+:root[data-lab-theme="gruvbox-dark"] .lab-gpu-panel .lab-spark-card:nth-child(4):not(.lab-spark-card-alert) .lab-spark-area {
+    fill: rgba(254, 128, 25, 0.15);
+}
+
+:root[data-lab-theme="gruvbox-dark"] .lab-svc-port {
+    color: var(--lab-accent);
+    border-color: rgba(250, 189, 47, 0.22);
+}
+
+:root[data-lab-theme="gruvbox-dark"] .lab-svc-card:hover {
+    border-color: #665c54;
+}

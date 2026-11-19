@@ -1,0 +1,80 @@
+{{ template "widget-base.html" . }}
+
+{{ define "widget-content" }}
+<div class="lab-tb-panel lab-mode-{{ .DisplayMode }}" id="sec-tensorboard">
+    <!-- Top Bar: link to :6006 & quiet status -->
+    <div class="lab-tb-topbar">
+        <a class="lab-tb-link" href="{{ .TBURL | safeURL }}" data-dynamic-host-url="{{ .TBURL }}" target="_blank" rel="noreferrer">
+            <span class="lab-status-dot {{ if .TBOnline }}lab-status-ok{{ else }}lab-status-idle{{ end }}"></span>
+            <span>打开 TensorBoard</span>
+            <span class="lab-muted lab-num">6006</span>
+        </a>
+        <span class="lab-num {{ if .TBOnline }}lab-text-ok{{ else }}lab-muted{{ end }}">
+            {{ if .TBOnline }}在线{{ else }}未启动{{ end }}
+        </span>
+    </div>
+
+    {{ if not .Available }}
+    <p class="lab-empty-inline">暂无运行记录</p>
+    {{ else if .Runs }}
+    <!-- TensorBoard Runs List -->
+    <div class="lab-section-subhead">
+        <span>运行记录</span>
+        <span class="lab-muted lab-num">{{ len .Runs }}</span>
+    </div>
+
+    {{ if eq .DisplayMode "detailed" }}
+    <ul class="lab-flat-list">
+        {{ range .Runs }}
+        {{ template "lab-tb-run-detailed" (dict "Run" . "TBURL" $.TBURL) }}
+        {{ end }}
+    </ul>
+    {{ else }}
+    <ul class="lab-flat-list{{ if eq .DisplayMode "compact" }} lab-list-compact{{ end }}">
+        {{ range $ri, $run := .Runs }}
+        {{ if lt $ri 4 }}
+        {{ template "lab-tb-run-compact" (dict "Run" $run "TBURL" $.TBURL) }}
+        {{ end }}
+        {{ end }}
+    </ul>
+    {{ if gt (len .Runs) 4 }}
+    <details class="lab-more" data-lab-detail="tb-more">
+        <summary class="lab-more-summary">其余记录 ({{ sub (len .Runs) 4 }})</summary>
+        <ul class="lab-flat-list lab-extra-list">
+            {{ range $ri, $run := .Runs }}
+            {{ if ge $ri 4 }}
+            {{ template "lab-tb-run-compact" (dict "Run" $run "TBURL" $.TBURL) }}
+            {{ end }}
+            {{ end }}
+        </ul>
+    </details>
+    {{ end }}
+    {{ end }}
+    {{ end }}
+</div>
+{{ end }}
+
+{{ define "lab-tb-run-compact" }}
+<li class="lab-flat-row" title="{{ .Run.Name }} · {{ .Run.EventFiles }} 个事件文件 · {{ .Run.SizeText }}">
+    <div class="lab-row-main">
+        <a class="lab-tb-run-name lab-num text-truncate" href="{{ .TBURL | safeURL }}#scalars&regexInput={{ .Run.Name }}" data-dynamic-host-url="{{ .TBURL }}#scalars&regexInput={{ .Run.Name }}" target="_blank" rel="noreferrer">{{ .Run.Name }}</a>
+    </div>
+    <div class="lab-row-meta lab-num">
+        <span data-dynamic-relative-time="{{ .Run.ModifiedAt }}">{{ .Run.RelativeText }}</span>
+    </div>
+</li>
+{{ end }}
+
+{{ define "lab-tb-run-detailed" }}
+<li class="lab-flat-row lab-tb-run-detailed" title="{{ .Run.Name }}">
+    <div class="lab-row-main">
+        <a class="lab-tb-run-name lab-num text-truncate" href="{{ .TBURL | safeURL }}#scalars&regexInput={{ .Run.Name }}" data-dynamic-host-url="{{ .TBURL }}#scalars&regexInput={{ .Run.Name }}" target="_blank" rel="noreferrer">{{ .Run.Name }}</a>
+        {{ if .Run.ScalarsAvail }}<span class="lab-muted">有标量</span>{{ end }}
+    </div>
+    <div class="lab-row-meta lab-num">
+        <span>{{ .Run.EventFiles }} 事件 · {{ .Run.SizeText }}</span>
+        <span class="lab-overview-sep">·</span>
+        <span data-dynamic-relative-time="{{ .Run.ModifiedAt }}">{{ .Run.RelativeText }}</span>
+    </div>
+</li>
+{{ end }}

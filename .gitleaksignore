@@ -1,0 +1,5 @@
+# Known false positives (checked by hand):
+# - Twitch public web GQL client ID shipped by upstream Glance
+internal/glance/widget-shared.go:twitch-api-token:10
+# - fake token used to test that the collector masks secrets
+collector/activity_test.go:generic-api-key:45

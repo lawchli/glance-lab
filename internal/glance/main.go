@@ -39,7 +39,7 @@ func Main() int {
 			return 1
 		}
 
-		if _, err := newConfigFromYAML(contents); err != nil {
+		if _, err := newConfigFromYAMLWithPath(contents, options.configPath); err != nil {
 			fmt.Printf("Config file is invalid: %v\n", err)
 			return 1
 		}
@@ -103,7 +103,7 @@ func serveApp(configPath string) error {
 			log.Println("Config file changed, reloading...")
 		}
 
-		config, err := newConfigFromYAML(newContents)
+		config, err := newConfigFromYAMLWithPath(newContents, configPath)
 		if err != nil {
 			log.Printf("Config has errors: %v", err)
 
@@ -160,7 +160,7 @@ func serveApp(configPath string) error {
 	} else {
 		log.Printf("Error starting file watcher, config file changes will require a manual restart. (%v)", err)
 
-		config, err := newConfigFromYAML(configContents)
+		config, err := newConfigFromYAMLWithPath(configContents, configPath)
 		if err != nil {
 			return fmt.Errorf("validating config file: %w", err)
 		}

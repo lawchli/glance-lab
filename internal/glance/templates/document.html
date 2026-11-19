@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" id="top" data-theme="{{ .Request.Theme.Key }}" data-scheme="{{ if .Request.Theme.Light }}light{{ else }}dark{{ end }}">
+<html lang="zh-CN" id="top" data-theme="{{ .Request.Theme.Key }}" data-scheme="{{ .Request.LabThemeScheme }}" data-lab-theme="{{ .Request.LabTheme.Slug }}">
 <head>
     {{ block "document-head-before" . }}{{ end }}
     <script>
@@ -8,22 +8,75 @@
         /*{{ if .Page }}*/slug: "{{ .Page.Slug }}",/*{{ end }}*/
         baseURL: "{{ .App.Config.Server.BaseURL }}",
         theme: "{{ .Request.Theme.Key }}",
+        labTheme: "{{ .Request.LabTheme.Slug }}",
     };
     </script>
     <title>{{ block "document-title" . }}{{ end }}</title>
     <meta charset="UTF-8">
-    <meta name="color-scheme" content="dark">
+    <meta name="color-scheme" content="{{ .Request.LabThemeScheme }}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="{{ .App.Config.Branding.AppName }}">
-    <meta name="theme-color" content="{{ .Request.Theme.BackgroundColorAsHex }}">
+    <meta name="theme-color" content="{{ .Request.LabThemeColor }}">
     <link rel="apple-touch-icon" sizes="512x512" href='{{ .App.Config.Branding.AppIconURL }}'>
     <link rel="manifest" href='{{ .App.VersionedAssetPath "manifest.json" }}'>
     <link rel="icon" type="{{ .App.Config.Branding.FaviconType }}" href="{{ .App.Config.Branding.FaviconURL }}" />
     <link rel="stylesheet" href='{{ .App.StaticAssetPath "css/bundle.css" }}'>
     <style id="theme-style">{{ .Request.Theme.CSS }}</style>
+    {{ if .Request.LabTheme.CSSURL }}<link id="lab-theme-css" rel="stylesheet" href="{{ .Request.LabTheme.CSSURL }}">{{ end }}
+    {{ if .Request.LabThemesJSON }}
+    <script>
+    (function () {
+        var themes = {{ .Request.LabThemesJSON }};
+        window.__labThemes = themes;
+        var bySlug = Object.create(null);
+        for (var i = 0; i < themes.length; i++) bySlug[themes[i].slug] = themes[i];
+        var params = new URLSearchParams(window.location.search);
+        var qTheme = (params.get("theme") || "").trim().toLowerCase();
+        var isPreview = !!(qTheme && bySlug[qTheme]);
+        window.__labThemePreview = isPreview;
+        if (isPreview) return;
+        var saved = "";
+        try { saved = (localStorage.getItem("lab-theme") || "").trim().toLowerCase(); } catch (_) {}
+        if (saved === "default") {
+            saved = "high-contrast";
+            try { localStorage.setItem("lab-theme", saved); } catch (_) {}
+            try { document.cookie = "lab_theme=high-contrast; path=/; max-age=31536000; SameSite=Lax"; } catch (_) {}
+        }
+        if (!saved || !bySlug[saved]) return;
+        var current = document.documentElement.getAttribute("data-lab-theme") || "high-contrast";
+        if (saved === current) return;
+        var t = bySlug[saved];
+        document.documentElement.setAttribute("data-lab-theme", t.slug);
+        document.documentElement.setAttribute("data-scheme", t.scheme);
+        document.documentElement.style.backgroundColor = t.bg;
+        pageData.labTheme = t.slug;
+        var cs = document.querySelector('meta[name="color-scheme"]');
+        if (cs) cs.setAttribute("content", t.scheme);
+        var tc = document.querySelector('meta[name="theme-color"]');
+        if (tc) tc.setAttribute("content", t.bg);
+        var existing = document.getElementById("lab-theme-css");
+        if (t.cssUrl) {
+            if (existing) {
+                existing.setAttribute("href", t.cssUrl);
+            } else {
+                var link = document.createElement("link");
+                link.id = "lab-theme-css";
+                link.rel = "stylesheet";
+                link.href = t.cssUrl;
+                document.head.appendChild(link);
+            }
+        } else if (existing) {
+            existing.remove();
+        }
+        try {
+            document.cookie = "lab_theme=" + encodeURIComponent(t.slug) + "; path=/; max-age=31536000; SameSite=Lax";
+        } catch (_) {}
+    })();
+    </script>
+    {{ end }}
     {{ if .App.Config.Theme.CustomCSSFile }}<link rel="stylesheet" href="{{ .App.Config.Theme.CustomCSSFile }}?v={{ .App.CreatedAt.Unix }}">{{ end }}
     {{ block "document-head-after" . }}{{ end }}
     {{ if .App.Config.Document.Head }}{{ .App.Config.Document.Head }}{{ end }}

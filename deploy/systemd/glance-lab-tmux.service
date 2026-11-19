@@ -1,0 +1,14 @@
+[Unit]
+Description=glance-lab tmux feeder (session list and pane tails for the collector)
+Documentation=https://github.com/lawchli/glance-lab/blob/main/docs/glance-lab/DEPLOY.md
+
+[Service]
+Type=simple
+EnvironmentFile=-%h/.config/glance-lab/glance-lab.env
+ExecStart=%h/.local/share/glance-lab/scripts/tmux_feeder.sh
+Restart=always
+RestartSec=10
+Nice=10
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,37 @@
+{
+  "listen": "127.0.0.1:8002",
+  "proc_root": "/hostproc",
+  "disk_paths": [
+    "/"
+  ],
+  "tmux_snapshot": "/data/state/tmux-snapshot.tsv",
+  "tmux_panes_dir": "/data/state/tmux-panes",
+  "usage_snapshot": "/data/state/usage.json",
+  "claude_root": "/data/claude",
+  "codex_root": "/data/codex",
+  "agy_root": "/data/antigravity",
+  "tensorboard_root": "/data/runs",
+  "logs": [],
+  "training": [
+    {
+      "type": "tensorboard",
+      "name": "tensorboard",
+      "root": "/data/runs"
+    },
+    {
+      "type": "jsonl",
+      "name": "jsonl",
+      "root": "/data/runs"
+    },
+    {
+      "type": "wandb",
+      "name": "wandb",
+      "root": "/data/runs"
+    },
+    {
+      "type": "mlflow",
+      "name": "mlflow",
+      "root": "/data/runs/mlruns"
+    }
+  ]
+}

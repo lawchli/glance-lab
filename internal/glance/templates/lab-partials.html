@@ -1,0 +1,148 @@
+{{/* Shared Server-Side Metric Renderer (bar / graph / gauge / text / heatmap) */}}
+
+{{ define "lab-metric-item" }}
+{{- if eq .Mode "bar" -}}
+    {{- if and (eq .Key "cores") .Cores -}}
+    <div class="lab-metric-block lab-metric-full">
+        <div class="lab-section-subhead lab-subhead-inline">
+            <span class="lab-label-with-icon">{{ labIcon .Icon "lab-icon-sm" }}<span>{{ .Label }}</span></span>
+            <span class="lab-muted lab-num" data-lab-part="{{ .PartKey }}-csum">{{ .CoreSummary }}</span>
+        </div>
+        <div class="lab-cores-strip" style="--lab-core-count: {{ len .Cores }}" data-lab-part="{{ .PartKey }}-cstrip">{{- range .Cores }}<div class="lab-core-col" title="cpu{{ .Index }}: {{ printf "%.1f" .Usage }}%"><div class="lab-core-bar-track"><div class="lab-core-bar-fill{{ if .Busy }} lab-fill-warn{{ end }}" style="height: {{ printf "%.1f" .Pct }}%"></div></div></div>{{- end }}</div>
+        <div class="lab-cores-axis lab-num">
+            <span>#{{ (index .Cores 0).Index }}</span>
+            {{ if gt (len .Cores) 1 }}<span>#{{ (index .Cores (sub (len .Cores) 1)).Index }}</span>{{ end }}
+        </div>
+    </div>
+    {{- else -}}
+    <div class="lab-meter-row lab-metric-full"{{ if .Tooltip }} title="{{ .Tooltip }}"{{ end }}>
+        <span class="lab-meter-label lab-label-with-icon">{{ labIcon .Icon "lab-icon-sm" }}<span>{{ if .ShortLabel }}{{ .ShortLabel }}{{ else }}{{ .Label }}{{ end }}</span></span>
+        {{- if .IsBtop -}}
+        <div class="lab-meter-track lab-btop-track"{{ if .TickTitle }} title="{{ .TickTitle }}"{{ end }} data-lab-part="{{ .PartKey }}-bt">
+            <div class="lab-btop-bg" aria-hidden="true"></div>
+            <div class="lab-btop-fill" style="--pct: {{ printf "%.1f" .Pct }}%"></div>
+            {{ if .HasTick }}
+            <div class="lab-meter-tick" style="left: {{ printf "%.1f" .TickPct }}%" title="{{ .TickTitle }}"></div>
+            {{ end }}
+        </div>
+        {{- else -}}
+        <div class="lab-meter-track"{{ if .TickTitle }} title="{{ .TickTitle }}"{{ end }} data-lab-part="{{ .PartKey }}-bt">
+            <div class="lab-meter-fill{{ if eq .FillLevel "alert" }} lab-fill-alert{{ else if eq .FillLevel "warn" }} lab-fill-warn{{ else if eq .FillLevel "accent" }} lab-fill-accent{{ end }}" style="width: {{ printf "%.1f" .Pct }}%"></div>
+            {{ if .HasTick }}
+            <div class="lab-meter-tick" style="left: {{ printf "%.1f" .TickPct }}%" title="{{ .TickTitle }}"></div>
+            {{ end }}
+        </div>
+        {{- end -}}
+        <span class="lab-meter-val lab-num" data-lab-part="{{ .PartKey }}-bv"><span class="{{ if eq .FillLevel "alert" }}lab-text-alert{{ else if eq .FillLevel "warn" }}lab-text-warn{{ end }}">{{ if .BarValueText }}{{ .BarValueText }}{{ else }}{{ .ValueText }}{{ .UnitText }}{{ end }}</span></span>
+    </div>
+    {{- end -}}
+
+{{- else if eq .Mode "heatmap" -}}
+    <div class="lab-metric-block lab-metric-full">
+        <div class="lab-section-subhead lab-subhead-inline">
+            <span class="lab-label-with-icon">{{ labIcon .Icon "lab-icon-sm" }}<span>{{ .Label }}</span></span>
+            <span class="lab-heatmap-legend-wrap">
+                <span class="lab-muted lab-num" data-lab-part="{{ .PartKey }}-hmsum">{{ .CoreSummary }}</span>
+                <span class="lab-heatmap-legend" aria-hidden="true">
+                    <i class="lab-hm-0"></i><i class="lab-hm-1"></i><i class="lab-hm-2"></i><i class="lab-hm-3"></i><i class="lab-hm-4"></i><i class="lab-hm-5"></i>
+                </span>
+            </span>
+        </div>
+        <div class="lab-heatmap-grid" data-lab-part="{{ .PartKey }}-hmgrid">{{- range .Cores }}<div class="lab-hm-cell lab-hm-{{ .HeatLevel }}" title="cpu{{ .Index }}: {{ printf "%.1f" .Usage }}%"><span class="lab-hm-idx lab-num">{{ .Index }}</span><span class="lab-hm-val lab-num">{{ if ge .Usage 1.0 }}{{ printf "%.0f" .Usage }}{{ else }}·{{ end }}</span></div>{{- end }}</div>
+    </div>
+
+{{- else if eq .Mode "graph" -}}
+    <div class="lab-graph-card{{ if .FullWidth }} lab-metric-full{{ end }}{{ if .Spark.Alert }} lab-spark-card-alert{{ end }}"{{ if .Tooltip }} title="{{ .Tooltip }}"{{ end }}>
+        <div class="lab-graph-head">
+            <span class="lab-label-with-icon lab-spark-title">{{ labIcon .Icon "lab-icon-sm" }}<span>{{ .Label }}</span></span>
+            <span class="lab-graph-live lab-num" data-lab-part="{{ .PartKey }}-glive"><span class="{{ if eq .FillLevel "alert" }}lab-text-alert{{ else if eq .FillLevel "warn" }}lab-text-warn{{ end }}">{{ .ValueText }}</span><span class="lab-graph-unit">{{ .UnitText }}</span></span>
+        </div>
+        <div data-lab-part="{{ .PartKey }}-gplot">
+        <div class="lab-graph-canvas">
+            <svg viewBox="0 0 240 42" preserveAspectRatio="none" class="lab-spark-svg" aria-hidden="true">
+                <line x1="0" y1="21" x2="240" y2="21" class="lab-spark-gridline"/>
+                {{ if .Spark.HasThreshold }}
+                <line x1="0" y1="{{ printf "%.1f" .Spark.ThresholdY }}" x2="240" y2="{{ printf "%.1f" .Spark.ThresholdY }}" class="lab-spark-threshold"/>
+                {{ end }}
+                {{ if .Spark.SinglePoint }}
+                <circle cx="{{ printf "%.1f" .Spark.LastX }}" cy="{{ printf "%.1f" .Spark.LastY }}" r="2.2" class="lab-spark-point"/>
+                {{ else if .Spark.HasData }}
+                <path d="{{ .Spark.AreaPath }}" class="lab-spark-area{{ if .Spark.Alert }} lab-spark-area-alert{{ end }}"/>
+                <path d="{{ .Spark.LinePath }}" class="lab-spark-line{{ if .Spark.Alert }} lab-spark-line-alert{{ end }}" vector-effect="non-scaling-stroke"/>
+                {{ end }}
+            </svg>
+        </div>
+        <div class="lab-graph-foot lab-num">
+            <span>{{ if .Spark.PeakText }}{{ .Spark.PeakText }}{{ else }}{{ .SubText }}{{ end }}</span>
+            <span class="lab-muted">{{ if .HistorySpan }}{{ .HistorySpan }}{{ else }}{{ .Spark.ScaleText }}{{ end }}</span>
+        </div>
+        </div>
+    </div>
+
+{{- else if eq .Mode "gauge" -}}
+    <div class="lab-gauge-card{{ if .FullWidth }} lab-metric-full{{ end }}{{ if eq .FillLevel "alert" }} lab-gauge-card-alert{{ end }}"{{ if .Tooltip }} title="{{ .Tooltip }}"{{ end }}>
+        <div class="lab-gauge-head">
+            <span class="lab-label-with-icon lab-gauge-title">{{ labIcon .Icon "lab-icon-sm" }}<span>{{ .Label }}</span></span>
+            {{ if .HasTick }}<span class="lab-muted lab-num lab-gauge-cap" title="{{ .TickTitle }}">{{ .Spark.ThresholdLbl }}</span>{{ end }}
+        </div>
+        <div class="lab-gauge-dial" data-lab-part="{{ .PartKey }}-gdial">
+            <svg viewBox="0 0 100 100" class="lab-gauge-svg" aria-hidden="true">
+                <path d="{{ .Gauge.TrackPath }}" class="lab-gauge-track"/>
+                {{ if not .Gauge.IsEmpty }}
+                <path d="{{ .Gauge.TrackPath }}" class="lab-gauge-fill{{ if eq .Gauge.FillLevel "alert" }} lab-gauge-fill-alert{{ else if eq .Gauge.FillLevel "warn" }} lab-gauge-fill-warn{{ else if eq .Gauge.FillLevel "accent" }} lab-gauge-fill-accent{{ end }}" stroke-dasharray="{{ .Gauge.FilledLen }} {{ .Gauge.ArcLen }}"/>
+                {{ end }}
+                {{ if .Gauge.HasTick }}
+                <line x1="{{ .Gauge.TickX1 }}" y1="{{ .Gauge.TickY1 }}" x2="{{ .Gauge.TickX2 }}" y2="{{ .Gauge.TickY2 }}" class="lab-gauge-tick"/>
+                {{ end }}
+            </svg>
+            <div class="lab-gauge-center lab-num">
+                <span class="lab-gauge-val{{ if eq .FillLevel "alert" }} lab-text-alert{{ else if eq .FillLevel "warn" }} lab-text-warn{{ end }}">{{ .ValueText }}</span>
+                {{ if .UnitText }}<span class="lab-gauge-unit">{{ .UnitText }}</span>{{ end }}
+            </div>
+        </div>
+        {{ if .SubText }}
+        <div class="lab-gauge-sub lab-num" data-lab-part="{{ .PartKey }}-gsub">{{ .SubText }}</div>
+        {{ end }}
+    </div>
+
+{{- else -}}
+    {{/* text mode: pure high-contrast tabular numbers and units */}}
+    <div class="lab-text-card{{ if .FullWidth }} lab-metric-full{{ end }}{{ if eq .FillLevel "alert" }} lab-text-card-alert{{ end }}"{{ if .Tooltip }} title="{{ .Tooltip }}"{{ end }}>
+        <div class="lab-text-head">
+            <span class="lab-label-with-icon lab-text-label">{{ labIcon .Icon "lab-icon-sm" }}<span>{{ .Label }}</span></span>
+            {{ if eq .FillLevel "alert" }}
+            <span class="lab-status-dot lab-status-alert" title="超出阈值"></span>
+            {{ else if eq .FillLevel "warn" }}
+            <span class="lab-status-dot lab-status-warn" title="接近阈值"></span>
+            {{ end }}
+        </div>
+        <div class="lab-text-value lab-num" data-lab-part="{{ .PartKey }}-tval">
+            <span class="{{ if eq .FillLevel "alert" }}lab-text-alert{{ else if eq .FillLevel "warn" }}lab-text-warn{{ end }}">{{ .ValueText }}</span>{{ if .UnitText }}<span class="lab-text-unit">{{ .UnitText }}</span>{{ end }}
+        </div>
+        {{ if .SubText }}
+        <div class="lab-text-sub lab-num" data-lab-part="{{ .PartKey }}-tsub">{{ .SubText }}</div>
+        {{ end }}
+    </div>
+{{- end -}}
+{{ end }}
+
+{{ define "lab-spark-card" }}
+<div class="lab-spark-card{{ if .Alert }} lab-spark-card-alert{{ end }}">
+    <div class="lab-spark-meta">
+        <span class="lab-spark-title lab-label-with-icon">{{ if .Icon }}{{ labIcon .Icon "lab-icon-xs" }}{{ end }}<span>{{ .Label }}</span></span>
+        <span class="lab-spark-peak lab-num">{{ .PeakText }}</span>
+    </div>
+    <div class="lab-spark-canvas">
+        <svg viewBox="0 0 240 42" preserveAspectRatio="none" class="lab-spark-svg" aria-hidden="true">
+            <line x1="0" y1="21" x2="240" y2="21" class="lab-spark-gridline"/>
+            {{ if .HasThreshold }}
+            <line x1="0" y1="{{ printf "%.1f" .ThresholdY }}" x2="240" y2="{{ printf "%.1f" .ThresholdY }}" class="lab-spark-threshold"/>
+            {{ end }}
+            {{ if .HasData }}
+            <path d="{{ .AreaPath }}" class="lab-spark-area{{ if .Alert }} lab-spark-area-alert{{ end }}"/>
+            <path d="{{ .LinePath }}" class="lab-spark-line{{ if .Alert }} lab-spark-line-alert{{ end }}" vector-effect="non-scaling-stroke"/>
+            {{ end }}
+        </svg>
+    </div>
+</div>
+{{ end }}

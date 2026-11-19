@@ -1,0 +1,12 @@
+{{ template "widget-base.html" . }}
+
+{{ define "widget-content" }}
+{{ if not .Available }}
+<div class="lab-empty-state lab-empty-alert">{{ if .ErrMsg }}{{ .ErrMsg }}{{ else }}指标数据暂不可用{{ end }}</div>
+{{ else }}
+{{ if .Stale }}<p class="lab-footnote">数据延迟</p>{{ end }}
+<div class="lab-metric-flow lab-mode-{{ .DisplayMode }}">
+    {{ template "lab-metric-item" .Item }}
+</div>
+{{ end }}
+{{ end }}
