@@ -94,6 +94,16 @@ pages:
                     # check-url: http://127.0.0.1:3000/healthz   # what the server pings (default: url)
                     icon: globe
 
+          - type: lab-docker
+            title: Docker 容器
+            cache: 5s
+            allow-actions: false          # set true to enable start/stop/restart/pause/unpause buttons
+            protected: [glance-lab, "glance-lab-*", collector]
+            show-stats: true
+            log-lines: 50
+            # max-containers: 8
+            # sock-path: /var/run/docker.sock   # or tcp://docker-socket-proxy:2375
+
           # Pick runs and tags in the widget itself; these are the curves it opens with.
           - type: lab-training
             title: Training curves

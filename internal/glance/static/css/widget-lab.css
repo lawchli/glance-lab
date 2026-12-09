@@ -3301,3 +3301,267 @@ html.is-lab-touch-dragging * {
         justify-content: flex-end;
     }
 }
+
+/* ==========================================================================
+   Docker Containers Panel (lab-docker)
+   ========================================================================== */
+
+.lab-docker-err-hint {
+    margin-top: 6px;
+    font-size: 1.15rem;
+}
+
+.lab-docker-compact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 6px;
+}
+
+.lab-docker-chip {
+    min-width: 0;
+    justify-content: flex-start;
+}
+
+.lab-docker-chip-name {
+    flex: 1;
+    min-width: 0;
+    color: var(--lab-text-1);
+    font-size: 1.2rem;
+    font-weight: 500;
+}
+
+.lab-docker-chip-stat {
+    font-size: 1.05rem;
+    white-space: nowrap;
+}
+
+.lab-docker-item {
+    padding: 0;
+}
+
+.lab-docker-card {
+    width: 100%;
+    min-width: 0;
+}
+
+.lab-docker-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 7px 0;
+    cursor: pointer;
+    list-style: none;
+}
+
+.lab-docker-summary::-webkit-details-marker {
+    display: none;
+}
+
+.lab-docker-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+}
+
+.lab-docker-name {
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--lab-text-1);
+    min-width: 0;
+}
+
+.lab-docker-stack {
+    font-size: 1.05rem;
+    color: var(--lab-accent);
+    background: var(--lab-accent-soft);
+    padding: 1px 5px;
+    border-radius: var(--lab-radius-tag);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.lab-docker-lock-tag {
+    font-size: 1.02rem;
+    color: var(--lab-text-3);
+    background: var(--lab-bg-deep);
+    border: 1px solid var(--lab-hairline);
+    padding: 0 5px;
+    border-radius: var(--lab-radius-tag);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.lab-docker-stats-inline {
+    color: var(--lab-text-2);
+}
+
+.lab-docker-state {
+    color: var(--lab-text-2);
+}
+
+.lab-docker-preview {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 16px;
+    min-width: 0;
+    font-size: 1.12rem;
+    color: var(--lab-text-3);
+}
+
+.lab-docker-image {
+    color: var(--lab-text-2);
+    max-width: 45%;
+}
+
+.lab-docker-ports {
+    color: var(--lab-text-2);
+    background: var(--lab-bg-deep);
+    border: 1px solid var(--lab-hairline);
+    border-radius: var(--lab-radius-tag);
+    padding: 0 5px;
+    max-width: 32%;
+}
+
+.lab-docker-uptime {
+    min-width: 0;
+    flex: 1;
+    text-align: right;
+}
+
+.lab-docker-desc {
+    padding-left: 16px;
+    font-size: 1.12rem;
+    color: var(--lab-text-3);
+}
+
+.lab-docker-body {
+    padding: 4px 0 10px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.lab-docker-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    font-size: 1.12rem;
+    color: var(--lab-text-3);
+}
+
+.lab-docker-link {
+    color: var(--lab-accent);
+}
+
+.lab-docker-link:hover {
+    text-decoration: underline;
+}
+
+.lab-docker-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.lab-docker-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.lab-docker-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px 9px;
+    min-height: 26px;
+    border-radius: var(--lab-radius-tag);
+    border: 1px solid var(--lab-hairline-strong);
+    background: var(--lab-bg-raised);
+    color: var(--lab-text-1);
+    font-size: 1.12rem;
+    cursor: pointer;
+    transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.lab-docker-btn:hover:not(:disabled) {
+    border-color: var(--lab-accent);
+    background: var(--lab-bg-hover);
+}
+
+.lab-docker-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.lab-docker-btn.is-danger:hover:not(:disabled) {
+    border-color: var(--lab-alert-border);
+    color: var(--lab-alert);
+}
+
+.lab-docker-btn.is-confirm {
+    border-color: var(--lab-alert-border);
+    background: var(--lab-alert-soft);
+    color: var(--lab-alert);
+}
+
+.lab-docker-protected-note {
+    font-size: 1.1rem;
+}
+
+.lab-docker-feedback {
+    font-size: 1.12rem;
+    margin-left: auto;
+}
+
+.lab-docker-feedback.is-error {
+    color: var(--lab-alert);
+}
+
+.lab-docker-logs {
+    margin: 0;
+    padding: 8px 10px;
+    background: var(--lab-bg-deep);
+    border: 1px solid var(--lab-hairline);
+    border-radius: var(--lab-radius-panel);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.1rem;
+    line-height: 1.45;
+    color: var(--lab-text-2);
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+@media (max-width: 640px) {
+    .lab-docker-preview {
+        flex-wrap: wrap;
+        gap: 4px 6px;
+    }
+
+    .lab-docker-image,
+    .lab-docker-ports {
+        max-width: 100%;
+    }
+
+    .lab-docker-uptime {
+        flex-basis: 100%;
+        text-align: left;
+    }
+
+    .lab-docker-body {
+        padding-left: 0;
+    }
+
+    .lab-docker-feedback {
+        flex-basis: 100%;
+        margin-left: 0;
+    }
+}

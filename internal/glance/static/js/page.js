@@ -1252,6 +1252,7 @@ function getMorphNodeKey(el) {
         if (ds.labWidgetId) return "w:" + ds.labWidgetId;
         if (ds.labWidgetKey) return "wk:" + ds.labWidgetKey;
         if (ds.labPart) return "p:" + ds.labPart;
+        if (ds.labDockerRow) return "dr:" + ds.labDockerRow;
         if (ds.labDetail) return "d:" + ds.labDetail;
         if (ds.labTrainingSlot !== undefined) return "ts:" + ds.labTrainingSlot;
     }
@@ -1401,7 +1402,7 @@ function detailsKeyForElement(details, index) {
 function snapshotInteractiveState(rootEl) {
     const detailsState = new Map();
     rootEl.querySelectorAll("details").forEach((details, index) => {
-        const scroller = details.querySelector(".lab-output-full, .lab-log-pre, .lab-event-list");
+        const scroller = details.querySelector(".lab-output-full, .lab-log-pre, .lab-event-list, .lab-tmux-tail, .lab-docker-logs");
         detailsState.set(detailsKeyForElement(details, index), {
             open: details.open,
             top: scroller ? scroller.scrollTop : 0,
@@ -1410,7 +1411,7 @@ function snapshotInteractiveState(rootEl) {
     });
 
     const scrollables = [];
-    rootEl.querySelectorAll(".lab-output-full, .lab-log-pre, .hide-scrollbars, [data-lab-part]").forEach(el => {
+    rootEl.querySelectorAll(".lab-output-full, .lab-log-pre, .lab-tmux-tail, .lab-docker-logs, .hide-scrollbars, [data-lab-part]").forEach(el => {
         if (el.scrollTop > 0 || el.scrollLeft > 0) {
             scrollables.push({
                 part: el.dataset.labPart || "",
@@ -1433,7 +1434,7 @@ function restoreInteractiveState(rootEl, snapshot) {
         if (details.open !== state.open) {
             details.open = state.open;
         }
-        const scroller = details.querySelector(".lab-output-full, .lab-log-pre, .lab-event-list");
+        const scroller = details.querySelector(".lab-output-full, .lab-log-pre, .lab-event-list, .lab-tmux-tail, .lab-docker-logs");
         if (scroller && state.open && (state.top > 0 || state.left > 0)) {
             scroller.scrollTop = state.top;
             scroller.scrollLeft = state.left;
@@ -1447,7 +1448,7 @@ function restoreInteractiveState(rootEl, snapshot) {
             target = rootEl.querySelector(`[data-lab-part="${item.part}"]`);
         } else if (item.detail) {
             const det = rootEl.querySelector(`details[data-lab-detail="${item.detail}"]`);
-            target = det?.querySelector(".lab-output-full, .lab-log-pre");
+            target = det?.querySelector(".lab-output-full, .lab-log-pre, .lab-tmux-tail, .lab-docker-logs");
         }
         if (target) {
             target.scrollTop = item.top;
@@ -1512,6 +1513,7 @@ function applyLabDeltaToDOM(pageContentElement, widgets) {
 
         restoreInteractiveState(widgetEl, snap);
         syncLabTmuxAfterDelta(widgetEl);
+        syncLabDockerAfterDelta(widgetEl);
         updateRelativeTimeForElements(widgetEl.querySelectorAll("[data-dynamic-relative-time]"));
         setupDynamicHostLinks(widgetEl);
     }
@@ -1541,6 +1543,8 @@ function applyLabDeltaToDOM(pageContentElement, widgets) {
 
 function setupLabAutoRefresh(pageContentElement) {
     let inFlight = false;
+    let activeTickPromise = null;
+    let queuedForcedPromise = null;
     let lastRefreshAt = Date.now();
     let timerId = null;
     let labState = initialLabState || "";
@@ -1574,12 +1578,38 @@ function setupLabAutoRefresh(pageContentElement) {
         timerId = setTimeout(() => tick(false), currentLabRefresh.ms);
     }
 
+    function triggerForcedAfterCurrent() {
+        if (!queuedForcedPromise) {
+            const waitTarget = activeTickPromise;
+            queuedForcedPromise = (async () => {
+                try {
+                    if (waitTarget) {
+                        await waitTarget;
+                    }
+                } finally {
+                    queuedForcedPromise = null;
+                }
+                if (!document.hidden) {
+                    return tick(true);
+                }
+            })();
+        }
+        return queuedForcedPromise;
+    }
+
     async function tick(forceFullCheck = false) {
         if (timerId !== null) {
             clearTimeout(timerId);
             timerId = null;
         }
-        if (document.hidden || inFlight) {
+        if (document.hidden) {
+            scheduleNext();
+            return;
+        }
+        if (inFlight) {
+            if (forceFullCheck) {
+                return triggerForcedAfterCurrent();
+            }
             scheduleNext();
             return;
         }
@@ -1602,39 +1632,42 @@ function setupLabAutoRefresh(pageContentElement) {
         }
 
         inFlight = true;
-        try {
-            const headers = {};
-            if (labState && !forceFullCheck) {
-                headers["X-Lab-State"] = labState;
-            }
-            const response = await fetch(`${pageData.baseURL}/api/lab/pages/${pageData.slug}/delta/${location.search}`, {
-                headers,
-                cache: "no-store",
-            });
-            if (!response.ok) {
+        const run = (async () => {
+            try {
+                const headers = {};
+                if (labState && !forceFullCheck) {
+                    headers["X-Lab-State"] = labState;
+                }
+                const response = await fetch(`${pageData.baseURL}/api/lab/pages/${pageData.slug}/delta/${location.search}`, {
+                    headers,
+                    cache: "no-store",
+                });
+                if (!response.ok) {
+                    updateLiveIndicator(false);
+                    return;
+                }
+                const delta = await response.json();
+                if (delta && typeof delta.state === "string" && delta.state !== "") {
+                    labState = delta.state;
+                }
+                if (delta && Array.isArray(delta.widgets) && delta.widgets.length > 0) {
+                    applyLabDeltaToDOM(pageContentElement, delta.widgets);
+                }
+                lastRefreshAt = Date.now();
+                updateLiveIndicator(true);
+            } catch (_) {
                 updateLiveIndicator(false);
-                return;
+            } finally {
+                inFlight = false;
+                activeTickPromise = null;
+                scheduleNext();
             }
-            const delta = await response.json();
-            if (delta && typeof delta.state === "string" && delta.state !== "") {
-                labState = delta.state;
-            }
-            if (delta && Array.isArray(delta.widgets) && delta.widgets.length > 0) {
-                applyLabDeltaToDOM(pageContentElement, delta.widgets);
-            }
-            lastRefreshAt = Date.now();
-            updateLiveIndicator(true);
-        } catch (_) {
-            updateLiveIndicator(false);
-        } finally {
-            inFlight = false;
-            scheduleNext();
-        }
+        })();
+        activeTickPromise = run;
+        return run;
     }
 
-    triggerImmediateLabRefresh = (force = true) => {
-        tick(force);
-    };
+    triggerImmediateLabRefresh = (force = true) => tick(force);
 
     updateLiveIndicator(true);
     scheduleNext();
@@ -1731,6 +1764,291 @@ function setupLabTmuxInteraction(pageContentElement) {
         const pane = saved?.pane || activeBtn?.dataset.labTmuxPane || "";
         loadLabTmuxPaneTail(card, session, pane, activeBtn);
     }, true);
+}
+
+const labDockerLogCache = new Map();
+const labDockerBusy = new Map();
+const labDockerConfirm = new Map();
+const labDockerFeedback = new Map();
+let labDockerRoot = null;
+const LAB_DOCKER_ACTION_LABELS = {
+    start: "启动",
+    stop: "停止",
+    restart: "重启",
+    pause: "暂停",
+    unpause: "恢复",
+};
+
+function findLabDockerCard(id, root = labDockerRoot || document) {
+    if (!id || !root?.querySelector) return null;
+    return root.querySelector(`.lab-docker-card[data-lab-docker-id="${CSS.escape(id)}"]`);
+}
+
+function setLabDockerActionButtonsDisabled(card, disabled) {
+    if (!card) return;
+    for (const b of card.querySelectorAll("[data-lab-docker-action]")) {
+        b.disabled = Boolean(disabled);
+    }
+}
+
+function applyLabDockerFeedback(card, id) {
+    if (!card || !id) return;
+    const feedback = card.querySelector("[data-lab-docker-feedback]");
+    if (!feedback) return;
+
+    if (labDockerBusy.has(id)) {
+        feedback.classList.remove("is-error");
+        feedback.textContent = "执行中…";
+        return;
+    }
+
+    const armed = labDockerConfirm.get(id);
+    if (armed) {
+        const label = LAB_DOCKER_ACTION_LABELS[armed.action] || armed.action;
+        feedback.classList.remove("is-error");
+        feedback.textContent = `再次点击确认${label}`;
+        return;
+    }
+
+    const entry = labDockerFeedback.get(id);
+    if (entry) {
+        if (entry.expiresAt > Date.now()) {
+            feedback.classList.toggle("is-error", Boolean(entry.isError));
+            feedback.textContent = entry.text;
+            return;
+        }
+        clearTimeout(entry.timer);
+        labDockerFeedback.delete(id);
+    }
+
+    feedback.classList.remove("is-error");
+    feedback.textContent = "";
+}
+
+function setLabDockerFeedback(id, text, isError = false, ttlMs = 3500, card = null) {
+    if (!id) return;
+    const prev = labDockerFeedback.get(id);
+    if (prev) {
+        clearTimeout(prev.timer);
+        labDockerFeedback.delete(id);
+    }
+    if (text) {
+        const expiresAt = Date.now() + ttlMs;
+        const timer = setTimeout(() => {
+            const cur = labDockerFeedback.get(id);
+            if (cur && cur.timer === timer) {
+                labDockerFeedback.delete(id);
+                const liveCard = findLabDockerCard(id);
+                if (liveCard) {
+                    applyLabDockerFeedback(liveCard, id);
+                }
+            }
+        }, ttlMs);
+        labDockerFeedback.set(id, { text, isError: Boolean(isError), expiresAt, timer });
+    }
+    const targetCard = findLabDockerCard(id) || (card?.isConnected ? card : null);
+    if (targetCard) {
+        applyLabDockerFeedback(targetCard, id);
+    }
+}
+
+async function loadLabDockerLogs(card, force = false, showFeedback = force) {
+    const id = card?.dataset?.labDockerId;
+    const pre = card?.querySelector("[data-lab-docker-logs]");
+    if (!id || !pre) return;
+
+    const cached = labDockerLogCache.get(id);
+    if (!cached && !force) {
+        pre.textContent = "加载日志中…";
+    }
+
+    const widgetId = card.dataset.labDockerWidget || "";
+    const lines = card.dataset.labDockerLines || "50";
+    const params = new URLSearchParams({ id, lines });
+    if (widgetId) params.set("widget", widgetId);
+
+    if (showFeedback && !labDockerBusy.has(id)) {
+        setLabDockerFeedback(id, "刷新日志中…", false, 5000, card);
+    }
+
+    try {
+        const res = await fetch(`${pageData.baseURL}/api/lab/docker/logs?${params.toString()}`, { cache: "no-store" });
+        const data = await res.json().catch(() => ({}));
+        const liveCard = findLabDockerCard(id) || (card.isConnected ? card : null);
+        const livePre = liveCard?.querySelector("[data-lab-docker-logs]");
+        if (!res.ok) {
+            if (livePre && !cached) {
+                livePre.textContent = data.error || "加载日志失败";
+            }
+            if (showFeedback && !labDockerBusy.has(id)) {
+                setLabDockerFeedback(id, data.error || "加载日志失败", true, 3500, liveCard);
+            }
+            return;
+        }
+
+        const text = Array.isArray(data.lines) && data.lines.length ? data.lines.join("\n") : "暂无日志";
+        const wasNearBottom = livePre ? (livePre.scrollHeight - livePre.scrollTop - livePre.clientHeight < 24) : true;
+        labDockerLogCache.set(id, { text, fetchedAt: Date.now() });
+        if (livePre) {
+            livePre.textContent = text;
+            if (!cached || wasNearBottom) {
+                livePre.scrollTop = livePre.scrollHeight;
+            }
+        }
+        if (showFeedback && !labDockerBusy.has(id) && labDockerFeedback.get(id)?.text === "刷新日志中…") {
+            setLabDockerFeedback(id, "", false, 0, liveCard);
+        }
+    } catch (_) {
+        const liveCard = findLabDockerCard(id) || (card.isConnected ? card : null);
+        const livePre = liveCard?.querySelector("[data-lab-docker-logs]");
+        if (livePre && !cached) {
+            livePre.textContent = "加载日志失败";
+        }
+        if (showFeedback && !labDockerBusy.has(id)) {
+            setLabDockerFeedback(id, "日志请求失败", true, 3500, liveCard);
+        }
+    }
+}
+
+function syncLabDockerAfterDelta(widgetEl) {
+    if (!widgetEl) return;
+    for (const card of widgetEl.querySelectorAll(".lab-docker-card[data-lab-docker-id]")) {
+        const id = card.dataset.labDockerId;
+        if (!id) continue;
+
+        const saved = labDockerLogCache.get(id);
+        const pre = card.querySelector("[data-lab-docker-logs]");
+        if (pre && saved?.text) {
+            pre.textContent = saved.text;
+        }
+        if (card.open && (!saved || Date.now() - saved.fetchedAt > 5000)) {
+            loadLabDockerLogs(card, false, false);
+        }
+
+        setLabDockerActionButtonsDisabled(card, labDockerBusy.has(id));
+
+        const armed = labDockerConfirm.get(id);
+        if (armed) {
+            const btn = card.querySelector(`[data-lab-docker-action="${armed.action}"]`);
+            if (btn) {
+                btn.classList.add("is-confirm");
+                btn.textContent = `确认${LAB_DOCKER_ACTION_LABELS[armed.action] || armed.action}?`;
+            }
+        }
+
+        applyLabDockerFeedback(card, id);
+    }
+}
+
+function clearLabDockerConfirm(card, id) {
+    const armed = labDockerConfirm.get(id);
+    if (armed) {
+        clearTimeout(armed.timer);
+        labDockerConfirm.delete(id);
+    }
+    if (card) {
+        for (const b of card.querySelectorAll("[data-lab-docker-action]")) {
+            b.classList.remove("is-confirm");
+            const act = b.dataset.labDockerAction;
+            if (LAB_DOCKER_ACTION_LABELS[act]) {
+                b.textContent = LAB_DOCKER_ACTION_LABELS[act];
+            }
+        }
+    }
+}
+
+function setupLabDockerInteraction(pageContentElement) {
+    labDockerRoot = pageContentElement;
+
+    pageContentElement.addEventListener("toggle", event => {
+        const card = event.target;
+        if (!card?.matches?.(".lab-docker-card[open]")) return;
+        loadLabDockerLogs(card, false, false);
+    }, true);
+
+    pageContentElement.addEventListener("click", async event => {
+        const refreshBtn = event.target.closest("[data-lab-docker-log-refresh]");
+        if (refreshBtn) {
+            const card = refreshBtn.closest(".lab-docker-card");
+            if (card) loadLabDockerLogs(card, true, true);
+            return;
+        }
+
+        const btn = event.target.closest("[data-lab-docker-action]");
+        if (!btn || btn.disabled) return;
+        const card = btn.closest(".lab-docker-card");
+        if (!card) return;
+
+        const id = card.dataset.labDockerId;
+        const widgetId = Number(card.dataset.labDockerWidget || 0);
+        const action = btn.dataset.labDockerAction;
+        if (!id || !action || labDockerBusy.has(id)) return;
+
+        const label = LAB_DOCKER_ACTION_LABELS[action] || action;
+
+        if (btn.dataset.labDockerConfirm === "1") {
+            const armed = labDockerConfirm.get(id);
+            if (!armed || armed.action !== action) {
+                clearLabDockerConfirm(card, id);
+                btn.classList.add("is-confirm");
+                btn.textContent = `确认${label}?`;
+                const timer = setTimeout(() => {
+                    const cur = labDockerConfirm.get(id);
+                    if (!cur || cur.timer !== timer) return;
+                    labDockerConfirm.delete(id);
+                    const liveCard = findLabDockerCard(id, pageContentElement) || (card.isConnected ? card : null);
+                    if (liveCard) {
+                        clearLabDockerConfirm(liveCard, id);
+                        applyLabDockerFeedback(liveCard, id);
+                    }
+                }, 3500);
+                labDockerConfirm.set(id, { action, timer });
+                applyLabDockerFeedback(card, id);
+                return;
+            }
+            clearLabDockerConfirm(card, id);
+        }
+
+        setLabDockerFeedback(id, "", false, 0, card);
+        labDockerBusy.set(id, action);
+        setLabDockerActionButtonsDisabled(card, true);
+        applyLabDockerFeedback(card, id);
+
+        try {
+            const res = await fetch(`${pageData.baseURL}/api/lab/docker/action`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ widget_id: widgetId, id, action }),
+            });
+            const data = await res.json().catch(() => ({}));
+            labDockerBusy.delete(id);
+
+            if (!res.ok) {
+                const liveCard = findLabDockerCard(id, pageContentElement) || (card.isConnected ? card : null);
+                setLabDockerActionButtonsDisabled(liveCard, false);
+                setLabDockerFeedback(id, data.error || "操作失败", true, 4000, liveCard);
+                return;
+            }
+
+            setLabDockerFeedback(id, `已${label}`, false, 3500, card);
+            if (typeof triggerImmediateLabRefresh === "function") {
+                await triggerImmediateLabRefresh(true);
+            }
+            const liveCard = findLabDockerCard(id, pageContentElement) || (card.isConnected ? card : null);
+            if (liveCard && !labDockerBusy.has(id)) {
+                setLabDockerActionButtonsDisabled(liveCard, false);
+                applyLabDockerFeedback(liveCard, id);
+            }
+            if (liveCard?.open) {
+                loadLabDockerLogs(liveCard, true, false);
+            }
+        } catch (_) {
+            labDockerBusy.delete(id);
+            const liveCard = findLabDockerCard(id, pageContentElement) || (card.isConnected ? card : null);
+            setLabDockerActionButtonsDisabled(liveCard, false);
+            setLabDockerFeedback(id, "网络请求失败", true, 4000, liveCard);
+        }
+    });
 }
 
 function setupLabServicesEditor(pageContentElement) {
@@ -1993,6 +2311,7 @@ async function setupPage() {
             setupLabWidgetSettings(pageContentElement);
             setupLabTrainingSelection(pageContentElement);
             setupLabTmuxInteraction(pageContentElement);
+            setupLabDockerInteraction(pageContentElement);
             setupLabServicesEditor(pageContentElement);
             setupLabAutoRefresh(pageContentElement);
         }

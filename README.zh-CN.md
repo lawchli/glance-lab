@@ -1,7 +1,7 @@
 # glance-lab（中文简介）
 
 给一台 ML 工作站和上面跑的 AI 编程代理做的自托管面板：GPU、CPU、内存和磁盘；Claude Code、
-Codex、Antigravity 的会话和额度；tmux 窗格和日志尾部；TensorBoard / JSONL / MLflow 训练曲线；
+Codex、Antigravity 的会话和额度；tmux 窗格和日志尾部；TensorBoard / JSONL / MLflow 训练曲线；Docker 容器状态、资源占用、日志查看与受保护启停控制；
 以及机器上其他网页工具的入口。一页看完，手机上也好用，常驻内存约 30 MB。
 
 glance-lab 是 [Glance](https://github.com/glanceapp/glance) 的分支，加了一组 `lab-*` 组件和一个
@@ -31,7 +31,7 @@ loginctl enable-linger "$USER"   # 退出登录后也保持运行
 ## 注意
 
 页面会显示进程列表、会话名、代理最近事件的一行预览和 tmux 输出，打开页面的人还能增删服务卡，**不要暴露到公网**。
-只监听本机或内网，或者打开 Glance 自带的 `auth:` 登录。
+只监听本机或内网，或者打开 Glance 自带的 `auth:` 登录。`lab-docker` 默认只读（`allow-actions: false`），开启写控制或挂载 Docker socket 后尤其需要注意访问权限与 `protected` 保护名单。
 
 ## 许可
 

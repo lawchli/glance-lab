@@ -157,3 +157,25 @@ A single metric as a small card.
 | `gpu-index` | which GPU (default 0) |
 | `threshold`, `warn`, `max` | alert line, warning line, full scale |
 | `url` | override the collector endpoint |
+
+## lab-docker
+
+Monitors Docker containers via the local Docker socket or a remote Docker Engine / `docker-socket-proxy` endpoint, with optional lifecycle controls, live CPU/memory stats, and expandable on-demand log tails.
+
+| Option | Default | |
+|---|---|---|
+| `sock-path` | `$DOCKER_HOST` or `/var/run/docker.sock` | Unix socket path (`unix:///...` or `/...`) or remote `tcp://` / `http(s)://` URL (e.g. `tcp://docker-socket-proxy:2375`) |
+| `allow-actions` | `false` | read-only by default; set `true` to show `start` / `stop` / `restart` / `pause` / `unpause` buttons and enable `POST /api/lab/docker/action` |
+| `protected` | none | list of container names, IDs, 12-char IDs, Compose service names, or glob patterns (`*`) blocked from `stop`, `restart`, and `pause` (`start`/`unpause` remain allowed) |
+| `running-only` | `false` | hide stopped/exited/created containers |
+| `hide-by-default` | `false` | hide containers unless labeled `glance.hide: false` |
+| `category` | none | only include containers matching `glance.category` |
+| `show-stats` | `true` | fetch per-container CPU % and memory usage asynchronously (`one-shot=true`) |
+| `stats-interval` | `10s` | minimum interval between background stats refreshes (min `3s`) |
+| `stats-concurrency` | `4` | max concurrent `/stats` requests (`1`–`8`) |
+| `log-lines` | `50` | lines fetched when expanding a container row (`1`–`200`) |
+| `max-containers` | `8` | containers shown before folding the rest in `default` mode (`1`–`100`) |
+
+Supported Docker container labels: `glance.name`, `glance.description`, `glance.url` (`http://`/`https://`), `glance.hide`, `glance.category`, `glance.protected: true` (blocks stop/restart/pause just like `protected:`), plus standard `com.docker.compose.project` and `com.docker.compose.service` badges.
+
+**Security:** `allow-actions` defaults to `false`. When enabling `allow-actions: true`, keep Glance authentication enabled or bind only to loopback/private networks, list critical containers (such as `glance-lab`) under `protected:`, or route `sock-path` through `tecnativa/docker-socket-proxy` with `CONTAINERS=1`, `POST=1`, and only the operations you want exposed.

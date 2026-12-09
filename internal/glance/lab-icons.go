@@ -68,6 +68,8 @@ var labIconAliases = map[string]string{
 	"experiments":               "flask-conical",
 	"agents":                    "bot",
 	"services":                  "layout-grid",
+	"docker":                    "box",
+	"container":                 "box",
 	"settings":                  "sliders-horizontal",
 	"bar":                       "chart-column",
 	"graph":                     "chart-area",
@@ -195,6 +197,8 @@ func labWidgetDefaultIcon(widgetType string) string {
 		return "square-terminal"
 	case "lab-services":
 		return "layout-grid"
+	case "lab-docker":
+		return "box"
 	case "lab-tensorboard":
 		return "trending-up"
 	case "lab-metric":

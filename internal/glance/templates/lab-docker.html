@@ -1,0 +1,124 @@
+{{ template "widget-base.html" . }}
+
+{{ define "widget-content" }}
+{{ if not .Available }}
+<div class="lab-empty-state lab-empty-alert">
+    <div>Docker 暂不可用</div>
+    {{ if .ErrorHint }}<div class="lab-docker-err-hint lab-muted">{{ .ErrorHint }}</div>{{ end }}
+</div>
+{{ else }}
+<div class="lab-docker-panel lab-mode-{{ .DisplayMode }}" id="sec-docker">
+    <div class="lab-section-subhead lab-subhead-first">
+        <span>容器 ({{ len .Containers }})</span>
+        <span class="lab-muted lab-num">
+            {{ .RunningCount }} 运行{{ if gt .AlertCount 0 }} · <span class="lab-text-alert">{{ .AlertCount }} 异常</span>{{ end }}{{ if not .AllowActions }} · 只读{{ end }}
+        </span>
+    </div>
+
+    {{ if eq (len .Containers) 0 }}
+    <div class="lab-empty-inline">暂无容器</div>
+    {{ else if eq .DisplayMode "compact" }}
+    <ul class="lab-docker-compact-grid">
+        {{ range .Containers }}
+        <li class="lab-row-item lab-docker-chip" title="{{ .Name }} · {{ .ShortImage }} · {{ .StatusRaw }}">
+            <span class="lab-status-dot {{ .StatusDotClass }}"></span>
+            <span class="lab-docker-chip-name lab-num text-truncate">{{ .Name }}</span>
+            {{ if and $.ShowStats (eq .State "running") (or .Stats.HasCPU .Stats.HasMem) }}
+            <span class="lab-docker-chip-stat lab-muted lab-num">{{ if .Stats.HasCPU }}{{ .Stats.CPUText }}{{ end }}{{ if and .Stats.HasCPU .Stats.HasMem }}/{{ end }}{{ if .Stats.HasMem }}{{ .Stats.MemText }}{{ end }}</span>
+            {{ end }}
+            <span class="lab-muted lab-num{{ if .IsAlert }} lab-text-alert{{ end }}">{{ .StatusText }}</span>
+        </li>
+        {{ end }}
+    </ul>
+    {{ else if eq .DisplayMode "detailed" }}
+    <ul class="lab-flat-list lab-docker-list">
+        {{ range .Containers }}
+        {{ template "lab-docker-row" (dict "C" . "WidgetID" $.WidgetID "AllowActions" $.AllowActions "ShowStats" $.ShowStats "LogLines" $.LogLines "DisplayMode" $.DisplayMode) }}
+        {{ end }}
+    </ul>
+    {{ else }}
+    <ul class="lab-flat-list lab-docker-list">
+        {{ range $di, $c := .Containers }}
+        {{ if lt $di $.MaxContainers }}
+        {{ template "lab-docker-row" (dict "C" $c "WidgetID" $.WidgetID "AllowActions" $.AllowActions "ShowStats" $.ShowStats "LogLines" $.LogLines "DisplayMode" $.DisplayMode) }}
+        {{ end }}
+        {{ end }}
+    </ul>
+    {{ if gt (len .Containers) $.MaxContainers }}
+    <details class="lab-more" data-lab-detail="docker-more">
+        <summary class="lab-more-summary">其余容器 ({{ sub (len .Containers) $.MaxContainers }})</summary>
+        <ul class="lab-flat-list lab-extra-list lab-docker-list">
+            {{ range $di, $c := .Containers }}
+            {{ if ge $di $.MaxContainers }}
+            {{ template "lab-docker-row" (dict "C" $c "WidgetID" $.WidgetID "AllowActions" $.AllowActions "ShowStats" $.ShowStats "LogLines" $.LogLines "DisplayMode" $.DisplayMode) }}
+            {{ end }}
+            {{ end }}
+        </ul>
+    </details>
+    {{ end }}
+    {{ end }}
+</div>
+{{ end }}
+{{ end }}
+
+{{ define "lab-docker-row" }}
+{{- $c := .C -}}
+<li class="lab-flat-row lab-docker-item" data-lab-docker-row="{{ $c.ShortID }}">
+    <details class="lab-docker-card" data-lab-detail="docker-{{ $c.ShortID }}" data-lab-docker-id="{{ $c.ID }}" data-lab-docker-widget="{{ .WidgetID }}" data-lab-docker-lines="{{ .LogLines }}">
+        <summary class="lab-docker-summary">
+            <div class="lab-docker-top">
+                <div class="lab-row-main">
+                    <span class="lab-status-dot {{ $c.StatusDotClass }}" title="{{ $c.StatusText }}"></span>
+                    <span class="lab-docker-name lab-num text-truncate" title="{{ $c.RawName }}">{{ $c.Name }}</span>
+                    {{ if $c.Stack }}<span class="lab-docker-stack lab-num" title="Compose 项目">{{ $c.Stack }}</span>{{ end }}
+                    {{ if $c.Protected }}<span class="lab-docker-lock-tag" title="受保护容器：禁止在页面中停止、重启或暂停">受保护</span>{{ end }}
+                </div>
+                <div class="lab-row-meta lab-num">
+                    {{ if and .ShowStats (eq $c.State "running") (or $c.Stats.HasCPU $c.Stats.HasMem) }}
+                    <span class="lab-docker-stats-inline">
+                        {{ if $c.Stats.HasCPU }}<span>CPU {{ $c.Stats.CPUText }}</span>{{ end }}
+                        {{ if and $c.Stats.HasCPU $c.Stats.HasMem }}<span class="lab-overview-sep">·</span>{{ end }}
+                        {{ if $c.Stats.HasMem }}<span{{ if $c.Stats.MemDetailText }} title="内存 {{ $c.Stats.MemDetailText }}"{{ end }}>{{ $c.Stats.MemText }}</span>{{ end }}
+                    </span>
+                    <span class="lab-overview-sep">·</span>
+                    {{ end }}
+                    <span class="lab-docker-state{{ if $c.IsAlert }} lab-text-alert{{ end }}">{{ $c.StatusText }}</span>
+                </div>
+            </div>
+            <div class="lab-docker-preview">
+                <span class="lab-docker-image lab-num text-truncate" title="{{ $c.Image }}">{{ $c.ShortImage }}</span>
+                {{ if $c.PortsText }}<span class="lab-docker-ports lab-num text-truncate" title="{{ $c.PortsText }}">{{ $c.PortsText }}</span>{{ end }}
+                {{ if $c.StatusRaw }}<span class="lab-docker-uptime lab-num text-truncate" title="{{ $c.StatusRaw }}">{{ $c.StatusRaw }}</span>{{ end }}
+            </div>
+            {{ if and (eq .DisplayMode "detailed") $c.Description }}
+            <div class="lab-docker-desc text-truncate">{{ $c.Description }}</div>
+            {{ end }}
+        </summary>
+        <div class="lab-docker-body">
+            <div class="lab-docker-info lab-num">
+                <span>ID {{ $c.ShortID }}</span>
+                <span title="{{ $c.Image }}">镜像 {{ $c.ShortImage }}</span>
+                {{ if $c.Stack }}<span>项目 {{ $c.Stack }}{{ if $c.Service }}/{{ $c.Service }}{{ end }}</span>{{ end }}
+                {{ if and $c.CreatedText (ne $c.CreatedText "--") }}<span>创建于 {{ $c.CreatedText }}</span>{{ end }}
+                {{ if and .ShowStats $c.Stats.HasMem $c.Stats.MemDetailText }}<span>内存 {{ $c.Stats.MemDetailText }}</span>{{ end }}
+                {{ if $c.URL }}<a class="lab-docker-link" href="{{ $c.URL | safeURL }}"{{ if $c.URLDynamicHost }} data-dynamic-host-url="{{ $c.URL }}"{{ end }} target="_blank" rel="noreferrer">打开地址 ↗</a>{{ end }}
+            </div>
+            <div class="lab-docker-toolbar">
+                {{ if .AllowActions }}
+                <div class="lab-docker-actions">
+                    {{ if $c.CanStart }}<button type="button" class="lab-docker-btn" data-lab-docker-action="start">启动</button>{{ end }}
+                    {{ if $c.CanUnpause }}<button type="button" class="lab-docker-btn" data-lab-docker-action="unpause">恢复</button>{{ end }}
+                    {{ if $c.CanRestart }}<button type="button" class="lab-docker-btn is-danger" data-lab-docker-action="restart" data-lab-docker-confirm="1">重启</button>{{ end }}
+                    {{ if $c.CanPause }}<button type="button" class="lab-docker-btn is-danger" data-lab-docker-action="pause" data-lab-docker-confirm="1">暂停</button>{{ end }}
+                    {{ if $c.CanStop }}<button type="button" class="lab-docker-btn is-danger" data-lab-docker-action="stop" data-lab-docker-confirm="1">停止</button>{{ end }}
+                    {{ if $c.Protected }}<span class="lab-muted lab-docker-protected-note">受保护（仅允许启动/恢复）</span>{{ end }}
+                </div>
+                {{ end }}
+                <button type="button" class="lab-docker-btn" data-lab-docker-log-refresh>刷新日志</button>
+                <span class="lab-docker-feedback lab-muted" data-lab-docker-feedback aria-live="polite"></span>
+            </div>
+            <pre class="lab-docker-logs lab-num" data-lab-docker-logs="{{ $c.ID }}">展开后加载日志…</pre>
+        </div>
+    </details>
+</li>
+{{ end }}

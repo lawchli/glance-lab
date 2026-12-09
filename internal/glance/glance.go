@@ -607,6 +607,8 @@ func (a *application) server() (func() error, func() error) {
 	mux.HandleFunc("GET /api/lab/pages/{page}/delta/{$}", a.handleLabPageDeltaRequest)
 	mux.HandleFunc("GET /api/lab/widget/{id}", a.handleLabWidgetRenderRequest)
 	mux.HandleFunc("GET /api/lab/tmux/tail", a.handleLabTmuxTailRequest)
+	mux.HandleFunc("GET /api/lab/docker/logs", a.handleLabDockerLogsRequest)
+	mux.HandleFunc("POST /api/lab/docker/action", a.handleLabDockerActionRequest)
 	mux.HandleFunc("GET /api/lab/services", a.handleLabServicesRequest)
 	mux.HandleFunc("PUT /api/lab/services", a.handleLabServicesRequest)
 

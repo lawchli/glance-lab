@@ -101,6 +101,8 @@ func newWidget(widgetType string) (widget, error) {
 		w = &labLiveWidget{}
 	case "lab-metric":
 		w = &labMetricWidget{}
+	case "lab-docker":
+		w = &labDockerWidget{}
 	default:
 		return nil, fmt.Errorf("unknown widget type: %s", widgetType)
 	}
@@ -264,7 +266,7 @@ func (w *widgetBase) LabSection() string {
 		return "hw"
 	case "lab-agents", "lab-usage", "lab-tmux", "lab-live":
 		return "sessions"
-	case "lab-services":
+	case "lab-services", "lab-docker":
 		return "portal"
 	case "lab-training", "lab-tensorboard":
 		return "lab"

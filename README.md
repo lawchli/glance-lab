@@ -32,6 +32,7 @@ widgets and a small read-only collector service. Everything Glance can do still 
 | `lab-training` | Training curves from TensorBoard, Weights & Biases (local `.wandb` files, no login), MLflow and `metrics.jsonl`/CSV, with EMA smoothing; pick run and tag in the widget |
 | `lab-tensorboard` | TensorBoard link, up/down state and recent runs |
 | `lab-services` | Cards for your other web tools, grouped, with health checks; add and edit them in the page; optional tools show "not running" instead of an error |
+| `lab-docker` | Docker container states, CPU/memory stats, on-demand log tails, and guarded start/stop/restart/pause controls (read-only unless `allow-actions: true`) |
 | `lab-metric` | Any single metric above as a small card |
 
 In the page, each viewer can:
@@ -117,6 +118,7 @@ is fetched when you build or install:
   the tail of tmux panes, and anyone who can open it can add or edit service cards. **Do not expose it to the internet.** Bind it to `127.0.0.1` or a
   private network (Tailscale, WireGuard), or turn on Glance's built-in authentication
   (`auth:` in glance.yml, see [docs/configuration.md](docs/configuration.md)).
+- `lab-docker` is read-only by default (`allow-actions: false`). Enabling `allow-actions: true` grants container start/stop/restart/pause control to anyone who can reach the page—use Glance `auth:`, `protected:`, and optionally `docker-socket-proxy`.
 - The collector listens on `127.0.0.1` only and its CORS list is empty by default.
 - Agent event previews are single lines, length-limited and pass through a secret filter, but
   they are still your session content. Leave `claude_root` / `codex_root` / `agy_root` empty
