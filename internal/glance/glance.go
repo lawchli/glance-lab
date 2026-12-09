@@ -428,10 +428,54 @@ func (a *application) handlePageRequest(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
 	w.Write(responseBytes.Bytes())
 }
 
+func isBrowserDocumentNavigation(r *http.Request) bool {
+	if strings.EqualFold(r.Header.Get("Sec-Fetch-Mode"), "navigate") {
+		return true
+	}
+	if strings.EqualFold(r.Header.Get("Sec-Fetch-Dest"), "document") {
+		return true
+	}
+	if r.Header.Get("Sec-Fetch-Mode") == "" &&
+		r.Header.Get("Sec-Fetch-Dest") == "" &&
+		r.Header.Get("X-Glance-Page-Content") == "" &&
+		strings.Contains(strings.ToLower(r.Header.Get("Accept")), "text/html") {
+		return true
+	}
+	return false
+}
+
+func (a *application) pageURLForSlug(slug, rawQuery string) string {
+	cleanSlug := strings.TrimLeft(slug, "/")
+	target := a.Config.Server.BaseURL + "/"
+	if cleanSlug != "" {
+		target += cleanSlug
+	}
+	if rawQuery != "" {
+		target += "?" + rawQuery
+	}
+	return target
+}
+
 func (a *application) handlePageContentRequest(w http.ResponseWriter, r *http.Request) {
+	if isBrowserDocumentNavigation(r) {
+		if a.handleUnauthorizedResponse(w, r, redirectToLogin) {
+			return
+		}
+		page, exists := a.slugToPage[r.PathValue("page")]
+		if !exists {
+			a.handleNotFound(w, r)
+			return
+		}
+		w.Header().Set("Cache-Control", "no-store")
+		http.Redirect(w, r, a.pageURLForSlug(page.Slug, r.URL.RawQuery), http.StatusSeeOther)
+		return
+	}
+
 	if a.handleUnauthorizedResponse(w, r, showUnauthorizedJSON) {
 		return
 	}
@@ -468,6 +512,7 @@ func (a *application) handlePageContentRequest(w http.ResponseWriter, r *http.Re
 		return
 	}
 
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("X-Lab-State", stateBuf.String())
 	w.Header().Set("Cache-Control", "no-store")
 	w.Write(responseBytes.Bytes())

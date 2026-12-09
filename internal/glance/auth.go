@@ -291,6 +291,7 @@ func (a *application) handleUnauthorizedResponse(w http.ResponseWriter, r *http.
 		return false
 	}
 
+	w.Header().Set("Cache-Control", "no-store")
 	switch fallback {
 	case redirectToLogin:
 		http.Redirect(w, r, a.Config.Server.BaseURL+"/login", http.StatusSeeOther)
@@ -305,6 +306,7 @@ func (a *application) handleUnauthorizedResponse(w http.ResponseWriter, r *http.
 // Maybe this should be a POST request instead?
 func (a *application) handleLogoutRequest(w http.ResponseWriter, r *http.Request) {
 	a.setAuthSessionCookie(w, r, "", time.Now().Add(-1*time.Hour))
+	w.Header().Set("Cache-Control", "no-store")
 	http.Redirect(w, r, a.Config.Server.BaseURL+"/login", http.StatusSeeOther)
 }
 
@@ -321,6 +323,7 @@ func (a *application) setAuthSessionCookie(w http.ResponseWriter, r *http.Reques
 }
 
 func (a *application) handleLoginPageRequest(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
 	if a.isAuthorized(w, r) {
 		http.Redirect(w, r, a.Config.Server.BaseURL+"/", http.StatusSeeOther)
 		return
@@ -339,5 +342,6 @@ func (a *application) handleLoginPageRequest(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Write(responseBytes.Bytes())
 }

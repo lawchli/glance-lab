@@ -11,13 +11,62 @@ import {
 
 let initialLabState = "";
 
-async function fetchPageContent(pageData) {
-    // TODO: handle non 200 status codes/time outs
-    // TODO: add retries
-    const response = await fetch(`${pageData.baseURL}/api/pages/${pageData.slug}/content/${location.search}`);
-    initialLabState = response.headers.get("X-Lab-State") || "";
-    const content = await response.text();
+const AUTH_RELOAD_GUARD_KEY = "glance-lab-auth-reload-at";
+const AUTH_RELOAD_GUARD_MS = 10_000;
 
+function isFullHTMLDocument(text) {
+    const trimmed = (text || "").trimStart();
+    return /^<!doctype\s+html\b/i.test(trimmed) || /^<html[\s>]/i.test(trimmed);
+}
+
+function tryAuthReload() {
+    try {
+        const now = Date.now();
+        const prev = Number(sessionStorage.getItem(AUTH_RELOAD_GUARD_KEY) || "0");
+        if (prev && now - prev < AUTH_RELOAD_GUARD_MS) {
+            return false;
+        }
+        sessionStorage.setItem(AUTH_RELOAD_GUARD_KEY, String(now));
+    } catch (_) {
+        return false;
+    }
+    window.location.reload();
+    return true;
+}
+
+async function fetchPageContent(pageData) {
+    const response = await fetch(`${pageData.baseURL}/api/pages/${pageData.slug}/content/${location.search}`, {
+        cache: "no-store",
+        redirect: "manual",
+        headers: {
+            "X-Glance-Page-Content": "1",
+        },
+    });
+
+    if (response.type === "opaqueredirect" || response.redirected || response.status === 401 || response.status === 403) {
+        if (tryAuthReload()) {
+            return null;
+        }
+        throw new Error(`Authentication required (HTTP ${response.status || 302})`);
+    }
+
+    if (!response.ok) {
+        throw new Error(`Failed to load page content (HTTP ${response.status})`);
+    }
+
+    const content = await response.text();
+    if (isFullHTMLDocument(content)) {
+        if (tryAuthReload()) {
+            return null;
+        }
+        throw new Error("Unexpected HTML document returned for page content");
+    }
+
+    try {
+        sessionStorage.removeItem(AUTH_RELOAD_GUARD_KEY);
+    } catch (_) {}
+
+    initialLabState = response.headers.get("X-Lab-State") || "";
     return content;
 }
 
@@ -1641,6 +1690,7 @@ function setupLabAutoRefresh(pageContentElement) {
                 const response = await fetch(`${pageData.baseURL}/api/lab/pages/${pageData.slug}/delta/${location.search}`, {
                     headers,
                     cache: "no-store",
+                    redirect: "manual",
                 });
                 if (!response.ok) {
                     updateLiveIndicator(false);
@@ -2280,13 +2330,55 @@ function setupLabServicesEditor(pageContentElement) {
     });
 }
 
+function renderPageLoadError(pageContentElement, message) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "widget-content-frame padding-inline-widget";
+    wrapper.style.margin = "2rem auto";
+    wrapper.style.maxWidth = "32rem";
+    wrapper.style.padding = "1.5rem";
+
+    const title = document.createElement("div");
+    title.className = "size-h3";
+    title.textContent = "页面加载失败";
+
+    const detail = document.createElement("p");
+    detail.className = "color-subdue margin-top-10";
+    detail.textContent = message || "登录状态可能已失效，请刷新页面重新登录。";
+
+    const retryBtn = document.createElement("button");
+    retryBtn.type = "button";
+    retryBtn.className = "lab-layout-btn margin-top-15";
+    retryBtn.textContent = "刷新页面";
+    retryBtn.addEventListener("click", () => {
+        try {
+            sessionStorage.removeItem(AUTH_RELOAD_GUARD_KEY);
+        } catch (_) {}
+        window.location.reload();
+    });
+
+    wrapper.append(title, detail, retryBtn);
+    pageContentElement.replaceChildren(wrapper);
+}
+
 async function setupPage() {
     initThemePicker();
     setupLabThemeSwitcher();
 
     const pageElement = document.getElementById("page");
     const pageContentElement = document.getElementById("page-content");
-    const pageContent = await fetchPageContent(pageData);
+    let pageContent;
+    try {
+        pageContent = await fetchPageContent(pageData);
+    } catch (err) {
+        renderPageLoadError(pageContentElement, err?.message);
+        pageElement.classList.add("content-ready");
+        pageElement.setAttribute("aria-busy", "false");
+        return;
+    }
+
+    if (pageContent === null) {
+        return;
+    }
 
     pageContentElement.innerHTML = pageContent;
 
